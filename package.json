@@ -1,0 +1,26 @@
+{
+  "name": "krikbuzz-live",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "workspaces": [
+    "shared",
+    "server",
+    "web"
+  ],
+  "scripts": {
+    "build": "npm run build -w @krikbuzz/shared && npm run build -w @krikbuzz/server && npm run build -w @krikbuzz/web",
+    "dev:server": "npm run dev -w @krikbuzz/server",
+    "dev:web": "npm run dev -w @krikbuzz/web",
+    "migrate": "npm run migrate -w @krikbuzz/server",
+    "test": "npm run build -w @krikbuzz/shared && npm run test -w @krikbuzz/shared && npm run test -w @krikbuzz/server && npm run test -w @krikbuzz/web",
+    "typecheck": "npm run typecheck -w @krikbuzz/shared && npm run typecheck -w @krikbuzz/server && npm run typecheck -w @krikbuzz/web"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root,
+[data-theme="dark"] {
+  --bg-canvas: #090e11;
+  --bg-surface: #11191e;
+  --bg-elevated: #162128;
+  --border-hairline: #1e2b32;
+  --accent-turf: #10b981;
+  --accent-amber: #f59e0b;
+  --accent-crimson: #ef4444;
+  --text-primary: #f4f7f8;
+  --text-muted: #8ba0ab;
+  --font-display: "Barlow Condensed", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Telugu", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f6f4ee;
+  --bg-surface: #ffffff;
+  --bg-elevated: #efece3;
+  --border-hairline: #dcd6c8;
+  --accent-turf: #0d4a35;
+  --accent-amber: #d97706;
+  --accent-crimson: #dc2626;
+  --text-primary: #11181c;
+  --text-muted: #526067;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  min-height: 100%;
+  margin: 0;
+  overflow-x: hidden;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
