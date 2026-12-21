@@ -4,13 +4,19 @@
 [data-theme="dark"] {
   --bg-canvas: #090e11;
   --bg-surface: #11191e;
-  --bg-elevated: #162128;
+  --bg-elevated: #162229;
+  --bg-subtle: #0d1419;
   --border-hairline: #1e2b32;
+  --border-strong: #2d404a;
   --accent-turf: #10b981;
+  --accent-turf-soft: rgba(16, 185, 129, 0.14);
   --accent-amber: #f59e0b;
+  --accent-amber-soft: rgba(245, 158, 11, 0.14);
   --accent-crimson: #ef4444;
+  --accent-crimson-soft: rgba(239, 68, 68, 0.15);
   --text-primary: #f4f7f8;
   --text-muted: #8ba0ab;
+  --text-on-accent: #062118;
   --font-display: "Barlow Condensed", system-ui, sans-serif;
   --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Telugu", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
@@ -20,12 +26,24 @@
   --bg-canvas: #f6f4ee;
   --bg-surface: #ffffff;
   --bg-elevated: #efece3;
+  --bg-subtle: #f1eee6;
   --border-hairline: #dcd6c8;
+  --border-strong: #c4bba8;
   --accent-turf: #0d4a35;
-  --accent-amber: #d97706;
+  --accent-turf-soft: rgba(13, 74, 53, 0.1);
+  --accent-amber: #b45309;
+  --accent-amber-soft: rgba(217, 119, 6, 0.12);
   --accent-crimson: #dc2626;
+  --accent-crimson-soft: rgba(220, 38, 38, 0.1);
   --text-primary: #11181c;
   --text-muted: #526067;
+  --text-on-accent: #ffffff;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
 }
 
 html,
@@ -36,6 +54,12 @@ body {
   min-height: 100%;
   margin: 0;
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent-turf);
+  outline-offset: 2px;
 }
 
 .tabular-nums {
@@ -49,4 +73,38 @@ body {
 .font-mono-num {
   font-family: var(--font-mono);
   font-variant-numeric: tabular-nums;
+}
+
+.surface-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-hairline);
+}
+
+@keyframes pulse-live {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.9); }
+}
+
+@keyframes ball-pop {
+  0% { opacity: 0; transform: translateY(-6px); }
+  100% { opacity: 1; transform: translateY(0); }
+}
+
+.animate-live-dot {
+  animation: pulse-live 1.8s ease-in-out infinite;
+}
+
+.animate-ball-pop {
+  animation: ball-pop 0.25s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-live-dot,
+  .animate-ball-pop {
+    animation: none !important;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
