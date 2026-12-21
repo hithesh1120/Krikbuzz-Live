@@ -15,12 +15,15 @@ import { buildLoggerOptions } from './config/logger.js';
 import { registerMatchRoutes } from './matches/routes.js';
 import { registerErrorHandler } from './middleware/errorHandler.js';
 import type { RealtimeBus } from './realtime/redis.js';
+import type { DeliveryHooks } from './simulator/deliveryService.js';
+import { registerSimulatorRoutes } from './simulator/routes.js';
 
 export interface AppDependencies {
   env: AppEnv;
   pool: Pool | null;
   bus: RealtimeBus;
   staticDir?: string;
+  deliveryHooks?: DeliveryHooks;
 }
 
 function defaultWebDistDir(): string {
@@ -83,6 +86,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
 
   registerAuthRoutes(app, deps.pool, env);
   registerMatchRoutes(app, deps.pool);
+  registerSimulatorRoutes(app, deps.pool, deps.bus, env, deps.deliveryHooks);
 
   // Serve built React SPA on the same origin when available
   const staticRoot = deps.staticDir ?? defaultWebDistDir();

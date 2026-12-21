@@ -4,6 +4,7 @@ import { createDbPool, checkDatabaseHealth } from './database/pool.js';
 import { runMigrations } from './database/migrate.js';
 import { ensureDemoMatchSeeded } from './matches/repository.js';
 import { createLocalBus, createRedisBus } from './realtime/redis.js';
+import { createSimulatorRunner } from './simulator/runner.js';
 import { buildApp } from './app.js';
 
 async function main(): Promise<void> {
@@ -43,9 +44,13 @@ async function main(): Promise<void> {
   }
 
   const app = await buildApp({ env, pool, bus });
+  const simulator = pool ? createSimulatorRunner(pool, bus, env) : null;
 
   const shutdown = async (signal: string) => {
     app.log.info({ signal }, 'Shutting down gracefully');
+    if (simulator) {
+      await simulator.stop().catch(() => undefined);
+    }
     await app.close().catch(() => undefined);
     await bus.close().catch(() => undefined);
     if (pool) {
@@ -58,6 +63,9 @@ async function main(): Promise<void> {
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
 
   await app.listen({ port: env.PORT, host: env.HOST });
+  if (simulator) {
+    simulator.start();
+  }
 }
 
 main().catch((err: unknown) => {
