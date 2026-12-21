@@ -1,3 +1,5 @@
+import { createCommentaryWorker } from './ai/commentary.js';
+import { enhanceAndBroadcastInningsSummary } from './ai/inningsSummary.js';
 import { createAiAdapter } from './ai/provider.js';
 import { seedAdminIfConfigured } from './auth/service.js';
 import { parseEnv } from './config/env.js';
@@ -48,8 +50,14 @@ async function main(): Promise<void> {
     );
   }
 
+  const ai = createAiAdapter(env);
+  const commentaryWorker = pool ? createCommentaryWorker(pool, bus, ai) : null;
+
   const deliveryHooks: DeliveryHooks = pool
     ? {
+        onBallCommitted: (res) => {
+          commentaryWorker?.enqueue(res.ball);
+        },
         onOverCompleted: async (info) => {
           await scoreCompletedOver(pool, bus, info);
         },
@@ -59,11 +67,11 @@ async function main(): Promise<void> {
             cycleNumber: info.cycleNumber,
             innings: info.innings,
           });
+          await enhanceAndBroadcastInningsSummary(pool, bus, ai, info);
         },
       }
     : {};
 
-  const ai = createAiAdapter(env);
   const app = await buildApp({ env, pool, bus, deliveryHooks, ai });
   const wsHub = createWsHub(pool, bus, env.INSTANCE_ID);
   wsHub.attach(app.server);

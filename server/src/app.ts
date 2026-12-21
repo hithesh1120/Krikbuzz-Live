@@ -10,6 +10,7 @@ import fastifyStatic from '@fastify/static';
 import type { Pool } from 'pg';
 import type { HealthResponse } from '@krikbuzz/shared';
 import type { AiAdapter } from './ai/provider.js';
+import { registerAiRoutes } from './ai/routes.js';
 import { registerAuthRoutes } from './auth/routes.js';
 import { registerChatRoutes } from './chat/routes.js';
 import type { AppEnv } from './config/env.js';
@@ -94,6 +95,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   registerPredictionRoutes(app, deps.pool, env);
   registerLeaderboardRoutes(app, deps.pool, env);
   registerChatRoutes(app, deps.pool, deps.bus, env, deps.ai ?? null);
+  registerAiRoutes(app, deps.pool, deps.ai ?? null);
   registerSimulatorRoutes(app, deps.pool, deps.bus, env, deps.deliveryHooks);
 
   // Serve built React SPA on the same origin when available
