@@ -69,45 +69,11 @@ export function MatchCentrePage() {
         return [...prev, evt.ball].slice(-80);
       });
 
-      // Refresh full snapshot when over completes, wicket falls, innings ends, or cycle rolls over
-      if (evt.ball.isWicket || evt.ball.ballInOver === 6 || evt.ball.scoreSnapshot.legalBalls === 0) {
-        void api.getMatch(MATCH_ID).then((fresh) => {
-          setLiveSnapshot(fresh);
-          setSummaries(fresh.inningsSummaries);
-        });
-      } else {
-        setLiveSnapshot((prev) => {
-          if (!prev) return prev;
-          const snap = evt.scoreSnapshot;
-          const targetInningsKey = snap.innings === 1 ? 'innings1' : 'innings2';
-          const prevInn = prev.state[targetInningsKey];
-          if (!prevInn) return prev;
-          return {
-            ...prev,
-            lastSeq: evt.seq,
-            currentCycle: snap.cycleNumber,
-            currentInnings: snap.innings,
-            scoreSnapshot: snap,
-            state: {
-              ...prev.state,
-              [targetInningsKey]: {
-                ...prevInn,
-                runs: snap.runs,
-                wickets: snap.wickets,
-                legalBalls: snap.legalBalls,
-                overs: snap.overs,
-                runRate: snap.runRate,
-                requiredRunRate: snap.requiredRunRate,
-                isFreeHit: snap.isFreeHit,
-                extras: snap.extras,
-                strikerId: snap.strikerId,
-                nonStrikerId: snap.nonStrikerId,
-                bowlerId: snap.bowlerId,
-              },
-            },
-          };
-        });
-      }
+      // Refresh authoritative snapshot so batters, bowlers, partnership, and 6-box over strip stay exact
+      void api.getMatch(MATCH_ID).then((fresh) => {
+        setLiveSnapshot(fresh);
+        setSummaries(fresh.inningsSummaries);
+      });
 
       if (evt.ball.ballInOver === 6) {
         void qc.invalidateQueries({ queryKey: ['predictions', MATCH_ID] });

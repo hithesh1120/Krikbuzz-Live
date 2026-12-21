@@ -237,7 +237,7 @@ export async function answerMatchQuestion(
       if (!top || (top.runs === 0 && top.balls === 0)) {
         answer = 'No batting runs have been recorded yet in this innings.';
       } else {
-        answer = `${top.name} is the top scorer with ${top.runs} runs off ${top.balls} ball${top.balls === 1 ? '' : 's'} (${top.fours} fours, ${top.sixes} sixes).`;
+        answer = `${top.name} is the top scorer with ${top.runs} run${top.runs === 1 ? '' : 's'} off ${top.balls} ball${top.balls === 1 ? '' : 's'} (${top.fours} four${top.fours === 1 ? '' : 's'}, ${top.sixes} six${top.sixes === 1 ? '' : 'es'}).`;
       }
       break;
     }
@@ -249,7 +249,7 @@ export async function answerMatchQuestion(
       const batter = findBatter(inn, classified.playerQuery)
         ?? (match.state_json.innings2 ? findBatter(match.state_json.innings1, classified.playerQuery) : null);
       answer = batter
-        ? `${batter.name}: ${batter.runs} runs off ${batter.balls} ball${batter.balls === 1 ? '' : 's'} (${batter.fours} fours, ${batter.sixes} sixes)${batter.isOut ? `, ${batter.dismissalText ?? 'out'}` : ', not out'}.`
+        ? `${batter.name}: ${batter.runs} run${batter.runs === 1 ? '' : 's'} off ${batter.balls} ball${batter.balls === 1 ? '' : 's'} (${batter.fours} four${batter.fours === 1 ? '' : 's'}, ${batter.sixes} six${batter.sixes === 1 ? '' : 'es'})${batter.isOut ? `, ${batter.dismissalText ?? 'out'}` : ', not out'}.`
         : REFUSAL_MESSAGE;
       break;
     }
