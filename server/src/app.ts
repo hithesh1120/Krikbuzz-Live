@@ -9,8 +9,10 @@ import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import type { Pool } from 'pg';
 import type { HealthResponse } from '@krikbuzz/shared';
+import { registerAuthRoutes } from './auth/routes.js';
 import type { AppEnv } from './config/env.js';
 import { buildLoggerOptions } from './config/logger.js';
+import { registerMatchRoutes } from './matches/routes.js';
 import { registerErrorHandler } from './middleware/errorHandler.js';
 import type { RealtimeBus } from './realtime/redis.js';
 
@@ -78,6 +80,9 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   app.get('/api/health', async (): Promise<HealthResponse> => {
     return { status: 'ok' };
   });
+
+  registerAuthRoutes(app, deps.pool, env);
+  registerMatchRoutes(app, deps.pool);
 
   // Serve built React SPA on the same origin when available
   const staticRoot = deps.staticDir ?? defaultWebDistDir();

@@ -1,4 +1,25 @@
+import { existsSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { z } from 'zod';
+
+let envFileLoaded = false;
+function loadDotEnvIfPresent(): void {
+  if (envFileLoaded) return;
+  envFileLoaded = true;
+  if (process.env.NODE_ENV === 'test') return;
+  const currentDir = dirname(fileURLToPath(import.meta.url));
+  const candidates = [
+    resolve(process.cwd(), '.env'),
+    resolve(currentDir, '../../../.env'),
+  ];
+  for (const path of candidates) {
+    if (existsSync(path) && typeof process.loadEnvFile === 'function') {
+      process.loadEnvFile(path);
+      break;
+    }
+  }
+}
 
 const booleanFromEnv = z
   .enum(['true', 'false', '1', '0'])
@@ -49,8 +70,12 @@ export type AppEnv = z.infer<typeof envSchema> & {
   allowedOriginsList: string[];
 };
 
-export function parseEnv(raw: NodeJS.ProcessEnv = process.env): AppEnv {
-  const result = envSchema.safeParse(raw);
+export function parseEnv(raw?: NodeJS.ProcessEnv): AppEnv {
+  if (!raw) {
+    loadDotEnvIfPresent();
+  }
+  const source = raw ?? process.env;
+  const result = envSchema.safeParse(source);
   if (!result.success) {
     const details = result.error.issues
       .map((issue) => `${issue.path.join('.')}: ${issue.message}`)

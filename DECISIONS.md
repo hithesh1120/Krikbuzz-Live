@@ -52,13 +52,9 @@ This document records ambiguities, conflicts, and technical trade-offs resolved 
 
 ## D-08: Local Environment Constraints (Windows, No Docker/Postgres/Redis Installed)
 
-- **Observation:** Local machine has **Node.js `v24.12.0`**, **npm `11.6.0`**, **Git `2.51.0`**. It does **not** currently have `docker`, `redis-server`, or runnable PostgreSQL binaries (`C:\Program Files\PostgreSQL\18` contains leftover `data`/PostGIS files without `postgres.exe` or `psql.exe`).
-- **Resolution:**
-  - Still author a complete `Dockerfile`, `docker-compose.yml` (Postgres + Redis 7 + Nginx + 2 API replicas), and `nginx/` config for reproducible multi-instance execution and judges.
-  - For running tests and local dev on this machine during Phases 2–10, we will need either:
-    1. A managed PostgreSQL URL (e.g., Neon / Supabase / Railway) + optional managed Redis URL (e.g., Upstash / Redis Cloud), **or**
-    2. Installing PostgreSQL (and Docker Desktop) locally.
-  - We will never fake PostgreSQL with in-memory arrays. Redis has a documented single-instance in-process fallback for local dev only; production multi-instance mode requires Redis.
+- **Observation (updated Phase 3):** Windows host does not have Docker Desktop installed, **but WSL2 `Ubuntu 24.04.3 LTS`** is available. During Phase 3, **Docker Engine `29.1.3` + Docker Compose v2 `2.40.3`** were installed inside WSL2 Ubuntu and `docker compose up -d postgres redis` is running **`postgres:17-alpine` (port 5432)** and **`redis:7-alpine` (port 6379)** with persistent named volumes (`krikbuzz_pgdata`, `krikbuzz_redisdata`).
+- **WSL2 note:** WSL2 stops idle Ubuntu instances when no WSL process is open, so keep a WSL session open (or run `docker compose up -d postgres redis` inside WSL) during Windows development. Production deployments will swap `DATABASE_URL` and `REDIS_URL` to managed PostgreSQL/Redis with zero code changes.
+- **`.env` handling:** A local `.env` with randomly generated `JWT_SECRET` and `ADMIN_PASSWORD` is configured and verified gitignored; `.env.example` contains safe placeholders only.
 
 ## D-09: AI Provider Adapter & Model Selection
 
