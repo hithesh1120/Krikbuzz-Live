@@ -4,6 +4,8 @@ import { createDbPool, checkDatabaseHealth } from './database/pool.js';
 import { runMigrations } from './database/migrate.js';
 import { ensureDemoMatchSeeded } from './matches/repository.js';
 import { createLocalBus, createRedisBus } from './realtime/redis.js';
+import { createOutboxWorker } from './realtime/outboxWorker.js';
+import { createWsHub } from './realtime/wsHub.js';
 import { createSimulatorRunner } from './simulator/runner.js';
 import { buildApp } from './app.js';
 
@@ -44,6 +46,9 @@ async function main(): Promise<void> {
   }
 
   const app = await buildApp({ env, pool, bus });
+  const wsHub = createWsHub(pool, bus, env.INSTANCE_ID);
+  wsHub.attach(app.server);
+  const outboxWorker = pool ? createOutboxWorker(pool, bus) : null;
   const simulator = pool ? createSimulatorRunner(pool, bus, env) : null;
 
   const shutdown = async (signal: string) => {
@@ -51,6 +56,10 @@ async function main(): Promise<void> {
     if (simulator) {
       await simulator.stop().catch(() => undefined);
     }
+    if (outboxWorker) {
+      outboxWorker.stop();
+    }
+    await wsHub.close().catch(() => undefined);
     await app.close().catch(() => undefined);
     await bus.close().catch(() => undefined);
     if (pool) {
@@ -63,6 +72,9 @@ async function main(): Promise<void> {
   process.on('SIGTERM', () => void shutdown('SIGTERM'));
 
   await app.listen({ port: env.PORT, host: env.HOST });
+  if (outboxWorker) {
+    outboxWorker.start();
+  }
   if (simulator) {
     simulator.start();
   }
