@@ -12,8 +12,10 @@ import type { HealthResponse } from '@krikbuzz/shared';
 import { registerAuthRoutes } from './auth/routes.js';
 import type { AppEnv } from './config/env.js';
 import { buildLoggerOptions } from './config/logger.js';
+import { registerLeaderboardRoutes } from './leaderboard/routes.js';
 import { registerMatchRoutes } from './matches/routes.js';
 import { registerErrorHandler } from './middleware/errorHandler.js';
+import { registerPredictionRoutes } from './predictions/routes.js';
 import type { RealtimeBus } from './realtime/redis.js';
 import type { DeliveryHooks } from './simulator/deliveryService.js';
 import { registerSimulatorRoutes } from './simulator/routes.js';
@@ -86,6 +88,8 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
 
   registerAuthRoutes(app, deps.pool, env);
   registerMatchRoutes(app, deps.pool);
+  registerPredictionRoutes(app, deps.pool, env);
+  registerLeaderboardRoutes(app, deps.pool, env);
   registerSimulatorRoutes(app, deps.pool, deps.bus, env, deps.deliveryHooks);
 
   // Serve built React SPA on the same origin when available

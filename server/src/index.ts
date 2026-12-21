@@ -3,10 +3,12 @@ import { parseEnv } from './config/env.js';
 import { createDbPool, checkDatabaseHealth } from './database/pool.js';
 import { runMigrations } from './database/migrate.js';
 import { ensureDemoMatchSeeded } from './matches/repository.js';
+import { scoreCompletedOver, voidUncompletedPredictionsForInnings } from './predictions/service.js';
 import { createLocalBus, createRedisBus } from './realtime/redis.js';
 import { createOutboxWorker } from './realtime/outboxWorker.js';
 import { createWsHub } from './realtime/wsHub.js';
 import { createSimulatorRunner } from './simulator/runner.js';
+import type { DeliveryHooks } from './simulator/deliveryService.js';
 import { buildApp } from './app.js';
 
 async function main(): Promise<void> {
@@ -45,11 +47,26 @@ async function main(): Promise<void> {
     );
   }
 
-  const app = await buildApp({ env, pool, bus });
+  const deliveryHooks: DeliveryHooks = pool
+    ? {
+        onOverCompleted: async (info) => {
+          await scoreCompletedOver(pool, bus, info);
+        },
+        onInningsCompleted: async (info) => {
+          await voidUncompletedPredictionsForInnings(pool, {
+            matchId: info.matchId,
+            cycleNumber: info.cycleNumber,
+            innings: info.innings,
+          });
+        },
+      }
+    : {};
+
+  const app = await buildApp({ env, pool, bus, deliveryHooks });
   const wsHub = createWsHub(pool, bus, env.INSTANCE_ID);
   wsHub.attach(app.server);
   const outboxWorker = pool ? createOutboxWorker(pool, bus) : null;
-  const simulator = pool ? createSimulatorRunner(pool, bus, env) : null;
+  const simulator = pool ? createSimulatorRunner(pool, bus, env, deliveryHooks) : null;
 
   const shutdown = async (signal: string) => {
     app.log.info({ signal }, 'Shutting down gracefully');
