@@ -24,11 +24,8 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
     setError(null);
     setSubmitting(true);
     try {
-      if (mode === 'login') {
-        await login(email, password);
-      } else {
-        await signup(name, email, password);
-      }
+      if (mode === 'login') await login(email, password);
+      else await signup(name, email, password);
       setName('');
       setEmail('');
       setPassword('');
@@ -51,51 +48,47 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="ledger-panel w-full max-w-sm p-5">
-        <div className="flex items-center justify-between gap-2 pb-3 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
-          <h2 id="auth-modal-title" className="font-display text-2xl font-bold uppercase tracking-wide">
-            {mode === 'login' ? 'Sign In' : 'Create Account'}
+      <div className="card w-full max-w-sm p-5">
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <h2 id="auth-modal-title" className="text-lg font-bold">
+            {mode === 'login' ? 'Sign in to Krikbuzz Live' : 'Create a fan account'}
           </h2>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close sign in dialog"
-            className="min-w-[44px] min-h-[44px] flex items-center justify-center border rounded-sm"
-            style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-muted)' }}
+            aria-label="Close"
+            className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg border"
+            style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="flex gap-5 border-b mt-1 mb-4" style={{ borderColor: 'var(--border-hairline)' }}>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('login');
-              setError(null);
-            }}
-            className="editorial-tab"
-            data-active={mode === 'login'}
-          >
-            Sign In
-          </button>
-          <button
-            type="button"
-            onClick={() => {
-              setMode('signup');
-              setError(null);
-            }}
-            className="editorial-tab"
-            data-active={mode === 'signup'}
-          >
-            Sign Up
-          </button>
+        <div className="grid grid-cols-2 p-1 rounded-lg mb-4" style={{ backgroundColor: 'var(--bg-muted)' }}>
+          {(['login', 'signup'] as const).map((m) => (
+            <button
+              key={m}
+              type="button"
+              onClick={() => {
+                setMode(m);
+                setError(null);
+              }}
+              className="py-2 rounded-md text-xs font-semibold"
+              style={
+                mode === m
+                  ? { backgroundColor: 'var(--bg-card)', color: 'var(--text-primary)', boxShadow: '0 1px 2px rgba(0,0,0,0.06)' }
+                  : { color: 'var(--text-muted)' }
+              }
+            >
+              {m === 'login' ? 'Sign in' : 'Sign up'}
+            </button>
+          ))}
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           {mode === 'signup' && (
             <div>
-              <label htmlFor="auth-name" className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-secondary)' }}>
+              <label htmlFor="auth-name" className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
                 Display name
               </label>
               <input
@@ -105,14 +98,14 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
                 maxLength={80}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full min-h-[44px] rounded-sm border px-3 text-sm"
-                style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}
+                className="w-full min-h-[42px] rounded-lg border px-3 text-sm"
+                style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
               />
             </div>
           )}
 
           <div>
-            <label htmlFor="auth-email" className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-secondary)' }}>
+            <label htmlFor="auth-email" className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
               Email
             </label>
             <input
@@ -122,14 +115,14 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
               autoComplete="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full min-h-[44px] rounded-sm border px-3 text-sm"
-              style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}
+              className="w-full min-h-[42px] rounded-lg border px-3 text-sm"
+              style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
             />
           </div>
 
           <div>
-            <label htmlFor="auth-password" className="block text-xs font-semibold mb-1" style={{ color: 'var(--text-secondary)' }}>
-              Password {mode === 'signup' && <span className="font-normal" style={{ color: 'var(--text-muted)' }}>(min 6 characters)</span>}
+            <label htmlFor="auth-password" className="block text-xs font-medium mb-1" style={{ color: 'var(--text-secondary)' }}>
+              Password {mode === 'signup' && <span style={{ color: 'var(--text-muted)' }}>(min 6 chars)</span>}
             </label>
             <input
               id="auth-password"
@@ -139,21 +132,13 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
               autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full min-h-[44px] rounded-sm border px-3 text-sm"
-              style={{ backgroundColor: 'var(--bg-surface)', borderColor: 'var(--border-strong)', color: 'var(--text-primary)' }}
+              className="w-full min-h-[42px] rounded-lg border px-3 text-sm"
+              style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
             />
           </div>
 
           {error && (
-            <p
-              role="alert"
-              className="text-xs pl-3 py-2 border-l-2"
-              style={{
-                borderColor: 'var(--accent-crimson)',
-                backgroundColor: 'var(--accent-crimson-soft)',
-                color: 'var(--accent-crimson)',
-              }}
-            >
+            <p role="alert" className="text-xs rounded-lg px-3 py-2" style={{ backgroundColor: 'var(--danger-soft)', color: 'var(--danger)' }}>
               {error}
             </p>
           )}
@@ -161,10 +146,10 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full min-h-[44px] rounded-sm text-sm font-semibold disabled:opacity-60"
-            style={{ backgroundColor: 'var(--accent-forest)', color: 'var(--text-on-accent)' }}
+            className="w-full min-h-[42px] rounded-lg text-sm font-semibold disabled:opacity-60"
+            style={{ backgroundColor: 'var(--brand)', color: 'var(--brand-text)' }}
           >
-            {submitting ? 'Submitting…' : mode === 'login' ? 'Sign In' : 'Create Fan Account'}
+            {submitting ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
           </button>
         </form>
       </div>

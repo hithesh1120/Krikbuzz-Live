@@ -1,118 +1,83 @@
-interface OverStripProps {
-  overNumber: number;
-  balls: string[];
-  overRuns: number;
-  inverted?: boolean;
+import type { BallRecord } from '@krikbuzz/shared';
+
+export function ballBadgeColors(ball: Pick<BallRecord, 'isWicket' | 'runsOffBat' | 'extraType' | 'totalRuns'>) {
+  if (ball.isWicket) {
+    return { bg: 'var(--ball-wkt-bg)', fg: 'var(--ball-wkt-fg)' };
+  }
+  if (ball.runsOffBat === 6) {
+    return { bg: 'var(--ball-six-bg)', fg: 'var(--ball-six-fg)' };
+  }
+  if (ball.runsOffBat === 4) {
+    return { bg: 'var(--ball-four-bg)', fg: 'var(--ball-four-fg)' };
+  }
+  if (ball.extraType === 'WD' || ball.extraType === 'NB' || ball.extraType === 'B' || ball.extraType === 'LB') {
+    return { bg: 'var(--ball-extra-bg)', fg: 'var(--ball-extra-fg)' };
+  }
+  if (ball.totalRuns === 0) {
+    return { bg: 'var(--ball-dot-bg)', fg: 'var(--ball-dot-fg)' };
+  }
+  return { bg: 'var(--bg-muted)', fg: 'var(--text-primary)' };
 }
 
-function chipAppearance(token: string, inverted: boolean) {
-  if (token === 'W') {
-    return {
-      bg: '#b42318',
-      border: '#e5736c',
-      color: '#ffffff',
-    };
-  }
-  if (token === '6') {
-    return inverted
-      ? { bg: '#d99b43', border: '#f3cf90', color: '#1a1408' }
-      : { bg: '#a85b12', border: '#a85b12', color: '#ffffff' };
-  }
-  if (token === '4') {
-    return inverted
-      ? { bg: 'rgba(223, 170, 85, 0.22)', border: '#dfaa55', color: '#f7dfae' }
-      : { bg: 'rgba(168, 91, 18, 0.12)', border: '#a85b12', color: '#8a480c' };
-  }
-  if (token.startsWith('WD') || token.startsWith('NB')) {
-    return inverted
-      ? { bg: 'rgba(247, 245, 239, 0.1)', border: 'rgba(247, 245, 239, 0.3)', color: '#f7f5ef' }
-      : { bg: 'var(--bg-subtle)', border: 'var(--border-strong)', color: 'var(--text-primary)' };
-  }
-  if (token === '0') {
-    return inverted
-      ? { bg: 'rgba(247, 245, 239, 0.05)', border: 'rgba(247, 245, 239, 0.22)', color: '#b7cbc2' }
-      : { bg: 'transparent', border: 'var(--border-hairline)', color: 'var(--text-muted)' };
-  }
-  return inverted
-    ? { bg: 'rgba(247, 245, 239, 0.14)', border: 'rgba(247, 245, 239, 0.32)', color: '#f7f5ef' }
-    : { bg: 'var(--bg-surface)', border: 'var(--border-strong)', color: 'var(--text-primary)' };
+export function ballBadgeLabel(ball: Pick<BallRecord, 'isWicket' | 'extraType' | 'runsExtras' | 'runsOffBat' | 'totalRuns'>) {
+  if (ball.extraType === 'WD') return ball.runsExtras > 1 ? `wd${ball.runsExtras}` : 'wd';
+  if (ball.extraType === 'NB') return ball.runsOffBat > 0 ? `nb+${ball.runsOffBat}` : 'nb';
+  if (ball.isWicket) return 'W';
+  if (ball.extraType === 'B') return `${ball.runsExtras}b`;
+  if (ball.extraType === 'LB') return `${ball.runsExtras}lb`;
+  return String(ball.totalRuns);
 }
 
-export function OverStrip({ overNumber, balls, overRuns, inverted = false }: OverStripProps) {
-  const legalTokens: string[] = [];
-  const illegalTokens: string[] = [];
+interface RecentTickerProps {
+  balls: BallRecord[];
+  cycleNumber: number;
+  innings: 1 | 2;
+}
 
-  for (const token of balls) {
-    if (token.startsWith('WD') || token.startsWith('NB')) {
-      illegalTokens.push(token);
-    } else {
-      legalTokens.push(token);
-    }
+export function RecentTicker({ balls, cycleNumber, innings }: RecentTickerProps) {
+  const recent = balls
+    .filter((b) => b.cycleNumber === cycleNumber && b.innings === innings)
+    .slice(-14);
+
+  if (recent.length === 0) {
+    return (
+      <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+        Recent: Waiting for first delivery…
+      </div>
+    );
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <div className="flex items-baseline gap-2">
-        <span
-          className="text-xs font-semibold uppercase tracking-wide"
-          style={{ color: inverted ? 'var(--text-band-muted)' : 'var(--text-muted)' }}
-        >
-          Over {overNumber}
-        </span>
-        <span
-          className="font-mono-num text-xs"
-          style={{ color: inverted ? 'var(--text-band)' : 'var(--text-primary)' }}
-        >
-          ({overRuns} run{overRuns === 1 ? '' : 's'})
-        </span>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-1.5" aria-label={`Over ${overNumber} deliveries`}>
-        {Array.from({ length: 6 }, (_, i) => {
-          const token = legalTokens[i];
-          const empty = token === undefined;
-          const style = empty
-            ? inverted
-              ? { bg: 'transparent', border: 'rgba(247, 245, 239, 0.2)', color: 'transparent' }
-              : { bg: 'transparent', border: 'var(--border-hairline)', color: 'transparent' }
-            : chipAppearance(token, inverted);
-
+    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5" aria-label="Recent deliveries">
+      <span className="text-xs font-medium shrink-0" style={{ color: 'var(--text-muted)' }}>
+        Recent:
+      </span>
+      <div className="flex items-center gap-1.5 shrink-0">
+        {recent.map((ball, i) => {
+          const prev = i > 0 ? recent[i - 1] : null;
+          const newOver = prev && prev.overNumber !== ball.overNumber;
+          const c = ballBadgeColors(ball);
+          const lbl = ballBadgeLabel(ball);
+          const isWideBadge = lbl.length > 2;
           return (
-            <span
-              key={`l-${i}`}
-              className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-sm font-mono-num text-xs font-semibold shrink-0"
-              style={{
-                backgroundColor: style.bg,
-                border: `1px ${empty ? 'dashed' : 'solid'} ${style.border}`,
-                color: style.color,
-              }}
-              aria-label={empty ? `Ball ${i + 1} pending` : `Ball ${i + 1}: ${token === '0' ? 'dot' : token}`}
-            >
-              {empty ? '' : token === '0' ? '·' : token}
+            <span key={ball.seq} className="inline-flex items-center gap-1.5">
+              {newOver && (
+                <span className="h-4 w-px mx-0.5" style={{ backgroundColor: 'var(--border-strong)' }} aria-hidden="true" />
+              )}
+              <span
+                className={`h-7 ${isWideBadge ? 'px-2 rounded-full' : 'w-7 rounded-full'} inline-flex items-center justify-center tnum text-[11px] font-bold`}
+                style={{
+                  backgroundColor: c.bg,
+                  color: c.fg,
+                  border: ball.totalRuns > 0 && ball.runsOffBat < 4 && !ball.extraType && !ball.isWicket ? '1px solid var(--border-strong)' : 'none',
+                }}
+                title={`Over ${ball.overNumber - 1}.${ball.ballInOver}: ${ball.commentaryText}`}
+              >
+                {lbl}
+              </span>
             </span>
           );
         })}
-
-        {illegalTokens.length > 0 && (
-          <div
-            className="flex flex-wrap items-center gap-1 pl-2 ml-0.5 border-l"
-            style={{ borderColor: inverted ? 'var(--border-band)' : 'var(--border-hairline)' }}
-          >
-            {illegalTokens.map((tok, idx) => {
-              const s = chipAppearance(tok, inverted);
-              return (
-                <span
-                  key={`x-${idx}`}
-                  className="px-1.5 h-6 flex items-center justify-center rounded-sm font-mono-num text-[10px] font-medium"
-                  style={{ backgroundColor: s.bg, border: `1px solid ${s.border}`, color: s.color }}
-                  title="Extra delivery (does not count as a legal ball)"
-                >
-                  {tok}
-                </span>
-              );
-            })}
-          </div>
-        )}
       </div>
     </div>
   );
