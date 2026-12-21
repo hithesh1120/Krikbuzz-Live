@@ -7,9 +7,10 @@ import { api, ApiError } from '../../lib/api';
 interface PredictionsPanelProps {
   matchId: string;
   onRequireAuth: () => void;
+  onOpenProfile?: () => void;
 }
 
-export function PredictionsPanel({ matchId, onRequireAuth }: PredictionsPanelProps) {
+export function PredictionsPanel({ matchId, onRequireAuth, onOpenProfile }: PredictionsPanelProps) {
   const { user } = useAuth();
   const qc = useQueryClient();
   const [selected, setSelected] = useState<PredictionBucket | null>(null);
@@ -50,6 +51,23 @@ export function PredictionsPanel({ matchId, onRequireAuth }: PredictionsPanelPro
 
   return (
     <div className="space-y-4">
+      {user && onOpenProfile && (
+        <div
+          className="flex items-center justify-between gap-2 px-3 py-2 rounded-lg text-xs"
+          style={{ backgroundColor: 'var(--bg-muted)', color: 'var(--text-secondary)' }}
+        >
+          <span>Signed in as <strong>{user.name}</strong></span>
+          <button
+            type="button"
+            onClick={onOpenProfile}
+            className="font-semibold underline underline-offset-2 cursor-pointer"
+            style={{ color: 'var(--brand)' }}
+          >
+            History
+          </button>
+        </div>
+      )}
+
       <div>
         <div className="flex items-baseline justify-between gap-2 mb-1">
           <h3 className="text-sm font-bold">Predict next over</h3>

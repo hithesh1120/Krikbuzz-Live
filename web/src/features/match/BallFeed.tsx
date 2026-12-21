@@ -1,3 +1,5 @@
+import { useState } from 'react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import type { BallRecord, InningsSummaryRecord } from '@krikbuzz/shared';
 import { ballBadgeColors, ballBadgeLabel } from '../scoreboard/OverStrip';
 
@@ -6,6 +8,8 @@ interface BallFeedProps {
   summaries: InningsSummaryRecord[];
   cycleNumber: number;
 }
+
+type FeedFilter = 'all' | 'boundaries' | 'wickets' | 'extras';
 
 interface OverGroup {
   key: string;
@@ -18,6 +22,13 @@ interface OverGroup {
   wickets: number;
   completed: boolean;
   endScore: string;
+}
+
+function matchesFilter(ball: BallRecord, filter: FeedFilter): boolean {
+  if (filter === 'all') return true;
+  if (filter === 'boundaries') return ball.runsOffBat === 4 || ball.runsOffBat === 6;
+  if (filter === 'wickets') return ball.isWicket;
+  return ball.extraType !== null;
 }
 
 function groupByOver(balls: BallRecord[], cycleNumber: number): OverGroup[] {
@@ -53,9 +64,33 @@ function groupByOver(balls: BallRecord[], cycleNumber: number): OverGroup[] {
   );
 }
 
+const FILTERS: Array<{ id: FeedFilter; label: string }> = [
+  { id: 'all', label: 'All' },
+  { id: 'boundaries', label: '4s & 6s' },
+  { id: 'wickets', label: 'Wickets' },
+  { id: 'extras', label: 'Extras' },
+];
+
 export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
-  const groups = groupByOver(balls, cycleNumber);
+  const [filter, setFilter] = useState<FeedFilter>('all');
+  const [toggledOvers, setToggledOvers] = useState<Record<string, boolean>>({});
+
+  const allGroups = groupByOver(balls, cycleNumber);
+  const filteredGroups =
+    filter === 'all'
+      ? allGroups
+      : allGroups
+          .map((g) => ({ ...g, balls: g.balls.filter((b) => matchesFilter(b, filter)) }))
+          .filter((g) => g.balls.length > 0);
+
   const anyAi = balls.some((b) => b.cycleNumber === cycleNumber && b.commentarySource === 'ai');
+
+  const toggleOver = (key: string, defaultExpanded: boolean) => {
+    setToggledOvers((prev) => ({
+      ...prev,
+      [key]: !(prev[key] ?? defaultExpanded),
+    }));
+  };
 
   return (
     <div className="space-y-4">
@@ -87,96 +122,151 @@ export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
       ))}
 
       <div className="card overflow-hidden">
+        {/* Header + User-friendly quick filter pills */}
         <div
-          className="px-4 py-2.5 flex items-center justify-between border-b"
+          className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b"
           style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)' }}
         >
-          <h2 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-            Commentary
-          </h2>
+          <div className="flex items-center gap-3 flex-wrap">
+            <h2 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+              Commentary
+            </h2>
+            <div className="inline-flex items-center gap-1" role="group" aria-label="Filter commentary">
+              {FILTERS.map((f) => {
+                const active = filter === f.id;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setFilter(f.id)}
+                    className="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer"
+                    style={
+                      active
+                        ? { backgroundColor: 'var(--brand)', color: 'var(--brand-text)' }
+                        : { backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }
+                    }
+                  >
+                    {f.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
             {anyAi ? 'AI + Template' : 'Automated template commentary'}
           </span>
         </div>
 
-        {groups.length === 0 ? (
-          <p className="p-8 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
-            Waiting for the first delivery of Cycle {cycleNumber}…
-          </p>
+        {filteredGroups.length === 0 ? (
+          <div className="p-8 text-center space-y-2">
+            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+              {filter === 'all'
+                ? `Waiting for the first delivery of Cycle ${cycleNumber}…`
+                : `No ${filter === 'boundaries' ? 'fours or sixes' : filter} recorded in this cycle yet.`}
+            </p>
+            {filter !== 'all' && (
+              <button
+                type="button"
+                onClick={() => setFilter('all')}
+                className="text-xs font-semibold underline underline-offset-2"
+                style={{ color: 'var(--brand)' }}
+              >
+                Show all deliveries
+              </button>
+            )}
+          </div>
         ) : (
           <div>
-            {groups.map((group) => (
-              <div key={group.key}>
-                {/* Over summary divider */}
-                <div
-                  className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b text-xs"
-                  style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)' }}
-                >
-                  <div className="flex items-center gap-2.5 flex-wrap">
-                    <span className="font-bold text-[12px]" style={{ color: 'var(--text-primary)' }}>
-                      {group.completed ? `END OF OVER ${group.overNumber}` : `OVER ${group.overNumber}`}
-                    </span>
-                    <span className="tnum px-2 py-0.5 rounded-full font-semibold" style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}>
-                      {group.runs} run{group.runs === 1 ? '' : 's'}{group.wickets > 0 ? `, ${group.wickets} wkt` : ''}
-                    </span>
-                    <span style={{ color: 'var(--text-muted)' }}>
-                      {group.bowlerName}
-                    </span>
-                  </div>
-                  <div className="tnum font-bold" style={{ color: 'var(--text-primary)' }}>
-                    {group.teamId} {group.endScore}
-                  </div>
-                </div>
+            {filteredGroups.map((group, idx) => {
+              // Latest 2 overs stay expanded by default; older overs collapse smoothly (always expanded when filtering)
+              const defaultExpanded = filter !== 'all' || idx < 2;
+              const isExpanded = toggledOvers[group.key] ?? defaultExpanded;
 
-                {/* Deliveries newest first */}
-                <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
-                  {[...group.balls].reverse().map((ball) => {
-                    const colors = ballBadgeColors(ball);
-                    const lbl = ballBadgeLabel(ball);
-                    const isWideBadge = lbl.length > 2;
-                    return (
-                      <li
-                        key={ball.seq}
-                        className="px-4 py-3 flex items-start gap-3 transition-colors"
-                        style={{
-                          borderColor: 'var(--border)',
-                          backgroundColor: ball.isWicket
-                            ? 'var(--danger-soft)'
-                            : undefined,
-                        }}
+              return (
+                <div key={group.key}>
+                  <button
+                    type="button"
+                    aria-expanded={isExpanded}
+                    onClick={() => toggleOver(group.key, defaultExpanded)}
+                    className="w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b text-xs text-left cursor-pointer hover:bg-[var(--bg-hover)] transition-colors"
+                    style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)' }}
+                  >
+                    <div className="flex items-center gap-2.5 flex-wrap">
+                      <span className="font-bold text-[12px]" style={{ color: 'var(--text-primary)' }}>
+                        {group.completed ? `END OF OVER ${group.overNumber}` : `OVER ${group.overNumber}`}
+                      </span>
+                      <span
+                        className="tnum px-2 py-0.5 rounded-full font-semibold"
+                        style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
                       >
-                        <div className="flex items-center gap-2.5 shrink-0 pt-0.5 w-[68px]">
-                          <span className="tnum text-xs font-semibold w-6 text-right" style={{ color: 'var(--text-muted)' }}>
-                            {ball.overNumber - 1}.{ball.ballInOver}
-                          </span>
-                          <span
-                            className={`h-7 ${isWideBadge ? 'px-1.5 rounded-full' : 'w-7 rounded-full'} inline-flex items-center justify-center tnum text-[11px] font-bold shrink-0`}
-                            style={{ backgroundColor: colors.bg, color: colors.fg }}
-                          >
-                            {lbl}
-                          </span>
-                        </div>
+                        {group.runs} run{group.runs === 1 ? '' : 's'}{group.wickets > 0 ? `, ${group.wickets} wkt` : ''}
+                      </span>
+                      <span style={{ color: 'var(--text-muted)' }}>
+                        {group.bowlerName} · Inn {group.innings}
+                      </span>
+                    </div>
 
-                        <div className="min-w-0 flex-1 text-[13px] leading-relaxed">
-                          <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                            {ball.bowlerName} to {ball.strikerName},{' '}
-                          </span>
-                          <span style={{ color: 'var(--text-secondary)' }}>
-                            {ball.commentaryText}
-                          </span>
-                          <div className="mt-0.5 text-[11px] tnum flex items-center gap-2" style={{ color: 'var(--text-muted)' }}>
-                            <span>{ball.scoreSnapshot.battingTeamId} {ball.scoreSnapshot.runs}/{ball.scoreSnapshot.wickets}</span>
-                            {ball.commentarySource === 'ai' && (
-                              <span className="font-semibold" style={{ color: 'var(--brand)' }}>AI</span>
-                            )}
-                          </div>
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
-              </div>
-            ))}
+                    <div className="flex items-center gap-2 tnum font-bold" style={{ color: 'var(--text-primary)' }}>
+                      <span>{group.teamId} {group.endScore}</span>
+                      {isExpanded ? (
+                        <ChevronUp className="w-4 h-4 opacity-60" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="w-4 h-4 opacity-60" aria-hidden="true" />
+                      )}
+                    </div>
+                  </button>
+
+                  {isExpanded && (
+                    <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
+                      {[...group.balls].reverse().map((ball) => {
+                        const colors = ballBadgeColors(ball);
+                        const lbl = ballBadgeLabel(ball);
+                        const isWideBadge = lbl.length > 2;
+                        return (
+                          <li
+                            key={ball.seq}
+                            className="px-4 py-3 flex items-start gap-3 transition-colors"
+                            style={{
+                              borderColor: 'var(--border)',
+                              backgroundColor: ball.isWicket ? 'var(--danger-soft)' : undefined,
+                            }}
+                          >
+                            <div className="flex items-center gap-2.5 shrink-0 pt-0.5 w-[68px]">
+                              <span className="tnum text-xs font-semibold w-6 text-right" style={{ color: 'var(--text-muted)' }}>
+                                {ball.overNumber - 1}.{ball.ballInOver}
+                              </span>
+                              <span
+                                className={`h-7 ${isWideBadge ? 'px-1.5 rounded-full' : 'w-7 rounded-full'} inline-flex items-center justify-center tnum text-[11px] font-bold shrink-0`}
+                                style={{ backgroundColor: colors.bg, color: colors.fg }}
+                              >
+                                {lbl}
+                              </span>
+                            </div>
+
+                            <div className="min-w-0 flex-1 text-[13px] leading-relaxed">
+                              <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                                {ball.bowlerName} to {ball.strikerName},{' '}
+                              </span>
+                              <span style={{ color: 'var(--text-secondary)' }}>
+                                {ball.commentaryText}
+                              </span>
+                              <div className="mt-0.5 text-[11px] tnum flex items-center gap-2" style={{ color: 'var(--text-muted)' }}>
+                                <span>{ball.scoreSnapshot.battingTeamId} {ball.scoreSnapshot.runs}/{ball.scoreSnapshot.wickets}</span>
+                                {ball.commentarySource === 'ai' && (
+                                  <span className="font-semibold" style={{ color: 'var(--brand)' }}>AI</span>
+                                )}
+                              </div>
+                            </div>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  )}
+                </div>
+              );
+            })}
           </div>
         )}
       </div>

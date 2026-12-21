@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Moon, Sun, User } from 'lucide-react';
+import { Activity, ClipboardList, MessageCircle, Moon, Sun, Target, User } from 'lucide-react';
 import type { BallRecord, InningsSummaryRecord, MatchSnapshot } from '@krikbuzz/shared';
 import { useAuth } from '../app/AuthContext';
 import { useTheme } from '../app/ThemeContext';
@@ -19,6 +19,7 @@ import { StatsPanel } from '../features/match/StatsPanel';
 import { PredictionsPanel } from '../features/predictions/PredictionsPanel';
 import { ScorecardPanel } from '../features/scorecard/ScorecardPanel';
 import { LiveSummaryMatrix } from '../features/scoreboard/LiveSummaryMatrix';
+import { MatchHighlightsStrip } from '../features/scoreboard/MatchHighlightsStrip';
 import { RunWormChart } from '../features/scoreboard/RunWormChart';
 import { ScoreboardHero } from '../features/scoreboard/ScoreboardHero';
 import { useMatchSocket, type WsAnyEvent, type WsBallEvent } from '../hooks/useMatchSocket';
@@ -29,6 +30,27 @@ type RailTab = 'predict' | 'ranks' | 'chat' | 'ask';
 type MobileTab = 'live' | 'scorecard' | 'overs' | 'stats' | 'squads' | 'predict' | 'ranks' | 'chat' | 'ask';
 
 const MATCH_ID = 'demo';
+
+function MatchSkeleton() {
+  return (
+    <main className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-6 space-y-4" aria-label="Loading match centre">
+      <div className="card p-5 space-y-3 animate-pulse">
+        <div className="h-3 w-48 rounded" style={{ backgroundColor: 'var(--bg-muted)' }} />
+        <div className="h-7 w-72 max-w-full rounded" style={{ backgroundColor: 'var(--bg-muted)' }} />
+        <div className="h-7 w-60 max-w-full rounded" style={{ backgroundColor: 'var(--bg-muted)' }} />
+      </div>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="lg:col-span-8 space-y-4">
+          <div className="card h-36 animate-pulse" style={{ backgroundColor: 'var(--bg-card)' }} />
+          <div className="card h-64 animate-pulse" style={{ backgroundColor: 'var(--bg-card)' }} />
+        </div>
+        <div className="hidden lg:block lg:col-span-4">
+          <div className="card h-80 animate-pulse" style={{ backgroundColor: 'var(--bg-card)' }} />
+        </div>
+      </div>
+    </main>
+  );
+}
 
 export function MatchCentrePage() {
   const { user } = useAuth();
@@ -145,8 +167,29 @@ export function MatchCentrePage() {
     { id: 'squads', label: 'Squads' },
   ];
 
+  const quickBottomNav: Array<{ id: MobileTab; label: string; icon: typeof Activity }> = [
+    { id: 'live', label: 'Live', icon: Activity },
+    { id: 'scorecard', label: 'Card', icon: ClipboardList },
+    { id: 'predict', label: 'Predict', icon: Target },
+    { id: 'chat', label: 'Chat', icon: MessageCircle },
+  ];
+
+  const jumpToScorecard = () => {
+    setMainTab('scorecard');
+    setMobileTab('scorecard');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const jumpToPredict = () => {
+    setRailTab('predict');
+    setMobileTab('predict');
+    if (window.innerWidth < 1024) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
+
   return (
-    <div className="min-h-screen flex flex-col pb-8">
+    <div className="min-h-screen flex flex-col pb-16 lg:pb-0">
       {/* Top commercial navbar */}
       <header
         className="sticky top-0 z-30 border-b"
@@ -167,7 +210,7 @@ export function MatchCentrePage() {
               type="button"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-              className="min-w-[38px] min-h-[38px] rounded-lg border flex items-center justify-center shrink-0"
+              className="min-w-[38px] min-h-[38px] rounded-lg border flex items-center justify-center shrink-0 cursor-pointer"
               style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
             >
               {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
@@ -177,7 +220,7 @@ export function MatchCentrePage() {
               <button
                 type="button"
                 onClick={() => setProfileOpen(true)}
-                className="min-h-[38px] px-3 rounded-lg border inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0"
+                className="min-h-[38px] px-3 rounded-lg border inline-flex items-center gap-1.5 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                 style={{ borderColor: 'var(--border)', color: 'var(--text-primary)' }}
               >
                 <User className="w-3.5 h-3.5" aria-hidden="true" />
@@ -187,7 +230,7 @@ export function MatchCentrePage() {
               <button
                 type="button"
                 onClick={() => setAuthOpen(true)}
-                className="min-h-[38px] px-3.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0"
+                className="min-h-[38px] px-3.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                 style={{ backgroundColor: 'var(--brand)', color: 'var(--brand-text)' }}
               >
                 Sign in
@@ -198,16 +241,14 @@ export function MatchCentrePage() {
       </header>
 
       {snapshotQuery.isLoading ? (
-        <main className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-16 text-center text-sm" style={{ color: 'var(--text-muted)' }}>
-          Loading live match centre…
-        </main>
+        <MatchSkeleton />
       ) : snapshotQuery.isError || !liveSnapshot || !activeInn ? (
         <main className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 py-16 text-center space-y-3">
           <p className="text-sm" style={{ color: 'var(--danger)' }}>Could not load match data.</p>
           <button
             type="button"
             onClick={() => void snapshotQuery.refetch()}
-            className="min-h-[42px] px-5 rounded-lg text-sm font-semibold"
+            className="min-h-[42px] px-5 rounded-lg text-sm font-semibold cursor-pointer"
             style={{ backgroundColor: 'var(--brand)', color: 'var(--brand-text)' }}
           >
             Retry
@@ -224,7 +265,6 @@ export function MatchCentrePage() {
             style={{ backgroundColor: 'var(--bg-header)', borderColor: 'var(--border)' }}
           >
             <div className="max-w-[1280px] mx-auto px-4 sm:px-6">
-              {/* Desktop tabs */}
               <div className="hidden lg:flex items-center gap-6" role="tablist">
                 {mainTabs.map((t) => (
                   <button
@@ -240,7 +280,6 @@ export function MatchCentrePage() {
                 ))}
               </div>
 
-              {/* Mobile scrollable tab strip (authentic ESPNcricinfo / Cricbuzz UX!) */}
               <div className="flex lg:hidden items-center gap-5 overflow-x-auto no-scrollbar" role="tablist">
                 {mobileTabs.map((t) => (
                   <button
@@ -270,13 +309,19 @@ export function MatchCentrePage() {
 
           {user?.role === 'admin' && <AdminDrawer matchId={MATCH_ID} />}
 
-          <main className="max-w-[1280px] w-full mx-auto px-4 sm:px-6 pt-4">
+          <main className="flex-1 max-w-[1280px] w-full mx-auto px-4 sm:px-6 pt-4 pb-8">
             {/* Desktop 8 / 4 layout */}
             <div className="hidden lg:grid lg:grid-cols-12 gap-5 items-start">
               <div className="lg:col-span-8 min-w-0 space-y-4">
                 {mainTab === 'live' && (
                   <>
                     <LiveSummaryMatrix inn={activeInn} balls={balls} cycleNumber={liveSnapshot.currentCycle} />
+                    <MatchHighlightsStrip
+                      match={liveSnapshot}
+                      balls={balls}
+                      onJumpToScorecard={jumpToScorecard}
+                      onJumpToPredict={jumpToPredict}
+                    />
                     <BallFeed balls={balls} summaries={summaries} cycleNumber={liveSnapshot.currentCycle} />
                   </>
                 )}
@@ -327,7 +372,11 @@ export function MatchCentrePage() {
                   </div>
                   <div className="p-4">
                     {railTab === 'predict' && (
-                      <PredictionsPanel matchId={MATCH_ID} onRequireAuth={() => setAuthOpen(true)} />
+                      <PredictionsPanel
+                        matchId={MATCH_ID}
+                        onRequireAuth={() => setAuthOpen(true)}
+                        onOpenProfile={() => setProfileOpen(true)}
+                      />
                     )}
                     {railTab === 'ranks' && <LeaderboardPanel matchId={MATCH_ID} />}
                     {railTab === 'chat' && (
@@ -348,6 +397,12 @@ export function MatchCentrePage() {
               {mobileTab === 'live' && (
                 <>
                   <LiveSummaryMatrix inn={activeInn} balls={balls} cycleNumber={liveSnapshot.currentCycle} />
+                  <MatchHighlightsStrip
+                    match={liveSnapshot}
+                    balls={balls}
+                    onJumpToScorecard={jumpToScorecard}
+                    onJumpToPredict={jumpToPredict}
+                  />
                   <BallFeed balls={balls} summaries={summaries} cycleNumber={liveSnapshot.currentCycle} />
                 </>
               )}
@@ -368,7 +423,11 @@ export function MatchCentrePage() {
               {mobileTab === 'squads' && <SquadsPanel match={liveSnapshot} />}
               {mobileTab === 'predict' && (
                 <div className="card p-4">
-                  <PredictionsPanel matchId={MATCH_ID} onRequireAuth={() => setAuthOpen(true)} />
+                  <PredictionsPanel
+                    matchId={MATCH_ID}
+                    onRequireAuth={() => setAuthOpen(true)}
+                    onOpenProfile={() => setProfileOpen(true)}
+                  />
                 </div>
               )}
               {mobileTab === 'ranks' && (
@@ -392,6 +451,66 @@ export function MatchCentrePage() {
               )}
             </div>
           </main>
+
+          {/* Compact Product Footer */}
+          <footer
+            className="border-t py-5 px-4 sm:px-6 text-xs"
+            style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}
+          >
+            <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <strong style={{ color: 'var(--text-secondary)' }}>Krikbuzz Live</strong>
+                {' '}· Simulated {liveSnapshot.maxOvers}-over exhibition match · Persisted in PostgreSQL
+              </div>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                {mainTabs.map((t) => (
+                  <button
+                    key={t.id}
+                    type="button"
+                    onClick={() => {
+                      setMainTab(t.id);
+                      setMobileTab(t.id);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    className="hover:underline cursor-pointer"
+                    style={{ color: 'var(--text-secondary)' }}
+                  >
+                    {t.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </footer>
+
+          {/* Mobile Thumb-Reach Quick Bar */}
+          <nav
+            aria-label="Quick navigation"
+            className="lg:hidden fixed bottom-0 left-0 right-0 z-30 border-t"
+            style={{ backgroundColor: 'var(--bg-header)', borderColor: 'var(--border)' }}
+          >
+            <div className="grid grid-cols-4">
+              {quickBottomNav.map((item) => {
+                const Icon = item.icon;
+                const active = mobileTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => {
+                      setMobileTab(item.id);
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                    aria-current={active ? 'page' : undefined}
+                    className="min-h-[54px] flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer"
+                    style={{ color: active ? 'var(--brand)' : 'var(--text-muted)' }}
+                  >
+                    <Icon className="w-4 h-4" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </nav>
         </>
       )}
 
