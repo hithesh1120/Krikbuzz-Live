@@ -9,7 +9,9 @@ import rateLimit from '@fastify/rate-limit';
 import fastifyStatic from '@fastify/static';
 import type { Pool } from 'pg';
 import type { HealthResponse } from '@krikbuzz/shared';
+import type { AiAdapter } from './ai/provider.js';
 import { registerAuthRoutes } from './auth/routes.js';
+import { registerChatRoutes } from './chat/routes.js';
 import type { AppEnv } from './config/env.js';
 import { buildLoggerOptions } from './config/logger.js';
 import { registerLeaderboardRoutes } from './leaderboard/routes.js';
@@ -26,6 +28,7 @@ export interface AppDependencies {
   bus: RealtimeBus;
   staticDir?: string;
   deliveryHooks?: DeliveryHooks;
+  ai?: AiAdapter | null;
 }
 
 function defaultWebDistDir(): string {
@@ -90,6 +93,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   registerMatchRoutes(app, deps.pool);
   registerPredictionRoutes(app, deps.pool, env);
   registerLeaderboardRoutes(app, deps.pool, env);
+  registerChatRoutes(app, deps.pool, deps.bus, env, deps.ai ?? null);
   registerSimulatorRoutes(app, deps.pool, deps.bus, env, deps.deliveryHooks);
 
   // Serve built React SPA on the same origin when available

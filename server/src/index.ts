@@ -1,3 +1,4 @@
+import { createAiAdapter } from './ai/provider.js';
 import { seedAdminIfConfigured } from './auth/service.js';
 import { parseEnv } from './config/env.js';
 import { createDbPool, checkDatabaseHealth } from './database/pool.js';
@@ -62,7 +63,8 @@ async function main(): Promise<void> {
       }
     : {};
 
-  const app = await buildApp({ env, pool, bus, deliveryHooks });
+  const ai = createAiAdapter(env);
+  const app = await buildApp({ env, pool, bus, deliveryHooks, ai });
   const wsHub = createWsHub(pool, bus, env.INSTANCE_ID);
   wsHub.attach(app.server);
   const outboxWorker = pool ? createOutboxWorker(pool, bus) : null;
