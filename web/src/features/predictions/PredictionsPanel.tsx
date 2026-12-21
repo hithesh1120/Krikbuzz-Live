@@ -1,6 +1,5 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Lock, Target } from 'lucide-react';
 import { PREDICTION_BUCKETS, type PredictionBucket } from '@krikbuzz/shared';
 import { useAuth } from '../../app/AuthContext';
 import { api, ApiError } from '../../lib/api';
@@ -13,6 +12,7 @@ interface PredictionsPanelProps {
 export function PredictionsPanel({ matchId, onRequireAuth }: PredictionsPanelProps) {
   const { user } = useAuth();
   const qc = useQueryClient();
+  const [selectedBucket, setSelectedBucket] = useState<PredictionBucket | null>(null);
   const [feedback, setFeedback] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null);
 
   const { data, isLoading, isError } = useQuery({
@@ -31,20 +31,21 @@ export function PredictionsPanel({ matchId, onRequireAuth }: PredictionsPanelPro
       });
     },
     onSuccess: (_res, bucket) => {
-      setFeedback({ kind: 'ok', text: `Saved prediction: ${bucket} runs.` });
+      setSelectedBucket(null);
+      setFeedback({ kind: 'ok', text: `Prediction submitted: ${bucket} runs.` });
       void qc.invalidateQueries({ queryKey: ['predictions', matchId] });
     },
     onError: (err) => {
       setFeedback({
         kind: 'err',
-        text: err instanceof ApiError ? err.message : 'Could not save prediction.',
+        text: err instanceof ApiError ? err.message : 'Unable to submit prediction.',
       });
       void qc.invalidateQueries({ queryKey: ['predictions', matchId] });
     },
   });
 
   const target = data?.target ?? null;
-  const alreadyPredicted = target
+  const savedPick = target
     ? data?.myPredictions.find(
         (p) =>
           p.cycleNumber === target.cycleNumber &&
@@ -54,173 +55,191 @@ export function PredictionsPanel({ matchId, onRequireAuth }: PredictionsPanelPro
     : undefined;
 
   return (
-    <div className="space-y-3">
-      <section className="surface-card rounded-xl p-4" aria-label="Over predictions">
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <h2 className="font-display text-xl font-bold uppercase tracking-wide flex items-center gap-1.5">
-            <Target className="w-4 h-4" style={{ color: 'var(--accent-turf)' }} aria-hidden="true" />
-            Next Over Runs
-          </h2>
-          <span className="text-[10px] font-mono-num uppercase px-2 py-0.5 rounded border" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-muted)' }}>
-            10 Exact · 3 Close
+    <div className="space-y-5">
+      <div>
+        <div className="flex items-baseline justify-between gap-2 pb-2 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+          <h2 className="text-sm font-bold">Next-over prediction</h2>
+          <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+            10 pts exact · 3 adjacent · 0 miss
           </span>
         </div>
 
         {isLoading ? (
-          <p className="text-xs py-4" style={{ color: 'var(--text-muted)' }}>Loading prediction window…</p>
+          <p className="py-5 text-xs" style={{ color: 'var(--text-muted)' }}>Checking open over…</p>
         ) : isError ? (
-          <p className="text-xs py-4" style={{ color: 'var(--accent-crimson)' }}>Unable to load predictions right now.</p>
+          <p className="py-5 text-xs" style={{ color: 'var(--accent-crimson)' }}>
+            Could not load prediction status.
+          </p>
         ) : !target ? (
-          <div className="rounded-lg border p-3 text-xs flex items-center gap-2" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-muted)' }}>
-            <Lock className="w-4 h-4 shrink-0" aria-hidden="true" />
-            <span>No upcoming over is open right now. Waiting for the next innings or cycle.</span>
-          </div>
+          <p className="py-4 text-xs" style={{ color: 'var(--text-muted)' }}>
+            All overs for the current innings have started. The next window opens when the next innings begins.
+          </p>
         ) : (
-          <>
-            <p className="text-xs mb-3" style={{ color: 'var(--text-muted)' }}>
-              Target: <strong style={{ color: 'var(--text-primary)' }}>Innings {target.innings}, Over {target.over}</strong>
-              {' '}— {target.reason}
-            </p>
+          <div className="pt-3 space-y-3">
+            <div className="text-xs leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
+              Open: <strong>Innings {target.innings}, Over {target.over}</strong>.
+              <div style={{ color: 'var(--text-muted)' }}>
+                Locks on the first delivery bowled in that over (including wides and no-balls).
+              </div>
+            </div>
 
-            {alreadyPredicted ? (
+            {savedPick ? (
               <div
-                className="rounded-lg border p-3 text-xs"
-                style={{
-                  borderColor: 'var(--accent-turf)',
-                  backgroundColor: 'var(--accent-turf-soft)',
-                }}
+                className="pl-3 py-2.5 border-l-2 text-xs"
+                style={{ borderColor: 'var(--accent-forest)', backgroundColor: 'var(--bg-subtle)' }}
               >
-                Locked in your pick: <strong className="font-mono-num">{alreadyPredicted.bucket}</strong> runs for
-                Innings {alreadyPredicted.innings}, Over {alreadyPredicted.overNumber}.
+                Your pick for Innings {savedPick.innings}, Over {savedPick.overNumber}:{' '}
+                <strong className="font-mono-num">{savedPick.bucket} runs</strong>.
+                <div className="mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                  Scored automatically once all 6 legal balls are bowled.
+                </div>
               </div>
             ) : !user ? (
               <button
                 type="button"
                 onClick={onRequireAuth}
-                className="w-full min-h-[44px] rounded-lg text-xs font-bold uppercase tracking-wider"
-                style={{ backgroundColor: 'var(--accent-turf)', color: 'var(--text-on-accent)' }}
+                className="w-full min-h-[44px] rounded-sm text-sm font-semibold"
+                style={{ backgroundColor: 'var(--accent-forest)', color: 'var(--text-on-accent)' }}
               >
                 Sign in to predict runs
               </button>
             ) : (
-              <div className="grid grid-cols-3 gap-2">
-                {PREDICTION_BUCKETS.map((bucket) => (
-                  <button
-                    key={bucket}
-                    type="button"
-                    disabled={submitMutation.isPending}
-                    onClick={() => {
-                      setFeedback(null);
-                      submitMutation.mutate(bucket);
-                    }}
-                    className="min-h-[48px] rounded-lg border font-mono-num text-sm font-bold transition-colors disabled:opacity-60"
-                    style={{
-                      borderColor: 'var(--border-strong)',
-                      backgroundColor: 'var(--bg-elevated)',
-                      color: 'var(--text-primary)',
-                    }}
-                  >
-                    {bucket}
-                  </button>
-                ))}
+              <div className="space-y-2.5">
+                <div className="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Expected runs in over">
+                  {PREDICTION_BUCKETS.map((bucket) => {
+                    const active = selectedBucket === bucket;
+                    return (
+                      <button
+                        key={bucket}
+                        type="button"
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => {
+                          setSelectedBucket(bucket);
+                          setFeedback(null);
+                        }}
+                        className="min-h-[48px] rounded-sm border font-mono-num text-sm font-semibold transition-colors"
+                        style={
+                          active
+                            ? {
+                                borderColor: 'var(--accent-forest)',
+                                backgroundColor: 'var(--accent-forest)',
+                                color: 'var(--text-on-accent)',
+                              }
+                            : {
+                                borderColor: 'var(--border-strong)',
+                                backgroundColor: 'var(--bg-surface)',
+                                color: 'var(--text-primary)',
+                              }
+                        }
+                      >
+                        {bucket}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  disabled={!selectedBucket || submitMutation.isPending}
+                  onClick={() => selectedBucket && submitMutation.mutate(selectedBucket)}
+                  className="w-full min-h-[44px] rounded-sm text-sm font-semibold disabled:opacity-45"
+                  style={{ backgroundColor: 'var(--accent-forest)', color: 'var(--text-on-accent)' }}
+                >
+                  {submitMutation.isPending
+                    ? 'Submitting…'
+                    : selectedBucket
+                      ? `Submit ${selectedBucket} runs`
+                      : 'Select a run range'}
+                </button>
               </div>
             )}
 
             {feedback && (
               <p
                 role="status"
-                className="mt-2.5 text-xs rounded-lg border px-3 py-2"
+                className="text-xs pl-3 py-2 border-l-2"
                 style={{
-                  borderColor: feedback.kind === 'ok' ? 'var(--accent-turf)' : 'var(--accent-crimson)',
-                  backgroundColor: feedback.kind === 'ok' ? 'var(--accent-turf-soft)' : 'var(--accent-crimson-soft)',
-                  color: feedback.kind === 'ok' ? 'var(--accent-turf)' : 'var(--accent-crimson)',
+                  borderColor: feedback.kind === 'ok' ? 'var(--accent-forest)' : 'var(--accent-crimson)',
+                  color: feedback.kind === 'ok' ? 'var(--accent-forest)' : 'var(--accent-crimson)',
+                  backgroundColor: feedback.kind === 'ok' ? 'var(--accent-forest-soft)' : 'var(--accent-crimson-soft)',
                 }}
               >
                 {feedback.text}
               </p>
             )}
 
-            {/* Real crowd distribution calculated strictly from saved predictions */}
-            {data?.crowd && data.crowd.total > 0 && (
-              <div className="mt-4 pt-3 border-t space-y-2" style={{ borderColor: 'var(--border-hairline)' }}>
-                <div className="flex justify-between text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                  <span className="uppercase tracking-wider font-semibold">Crowd Picks</span>
-                  <span className="font-mono-num">{data.crowd.total} saved</span>
-                </div>
-                {PREDICTION_BUCKETS.map((bucket) => {
-                  const count = data.crowd!.counts[bucket] ?? 0;
-                  const pct = Math.round((count / data.crowd!.total) * 100);
-                  return (
-                    <div key={bucket} className="space-y-1">
-                      <div className="flex justify-between text-[11px] font-mono-num">
+            <div className="pt-2 border-t text-xs" style={{ borderColor: 'var(--border-hairline)' }}>
+              {data?.crowd && data.crowd.total > 0 ? (
+                <div className="space-y-1.5">
+                  <div className="flex justify-between" style={{ color: 'var(--text-muted)' }}>
+                    <span>Fan picks for Over {data.crowd.over}</span>
+                    <span className="font-mono-num">{data.crowd.total} submitted</span>
+                  </div>
+                  {PREDICTION_BUCKETS.map((bucket) => {
+                    const count = data.crowd!.counts[bucket] ?? 0;
+                    const pct = Math.round((count / data.crowd!.total) * 100);
+                    return (
+                      <div key={bucket} className="grid grid-cols-[44px_1fr_52px] items-center gap-2 font-mono-num text-[11px]">
                         <span>{bucket}</span>
-                        <span style={{ color: 'var(--text-muted)' }}>
-                          {pct}% ({count})
-                        </span>
+                        <div className="h-1.5" style={{ backgroundColor: 'var(--bg-subtle)' }}>
+                          <div className="h-full" style={{ width: `${pct}%`, backgroundColor: 'var(--accent-forest)' }} />
+                        </div>
+                        <span className="text-right" style={{ color: 'var(--text-muted)' }}>{pct}%</span>
                       </div>
-                      <div className="h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--bg-subtle)' }}>
-                        <div
-                          className="h-full rounded-full"
-                          style={{ width: `${pct}%`, backgroundColor: 'var(--accent-turf)' }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </>
+                    );
+                  })}
+                </div>
+              ) : (
+                <p style={{ color: 'var(--text-muted)' }}>
+                  No other picks submitted for Over {target.over} yet.
+                </p>
+              )}
+            </div>
+          </div>
         )}
-      </section>
+      </div>
 
       {user && data && data.myPredictions.length > 0 && (
-        <section className="surface-card rounded-xl overflow-hidden">
-          <div className="px-4 py-2.5 border-b text-xs font-semibold uppercase tracking-wider" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-muted)' }}>
-            Your Recent Picks
-          </div>
-          <ul className="divide-y text-xs" style={{ borderColor: 'var(--border-hairline)' }}>
-            {data.myPredictions.slice(0, 8).map((p) => (
-              <li key={p.id} className="px-4 py-2.5 flex items-center justify-between gap-2" style={{ borderColor: 'var(--border-hairline)' }}>
-                <div>
-                  <span className="font-semibold">
-                    Inn {p.innings} · Ov {p.overNumber}
-                  </span>
-                  <span className="ml-2 font-mono-num" style={{ color: 'var(--text-muted)' }}>
-                    Pick {p.bucket}
-                  </span>
-                  {p.actualRuns !== null && (
-                    <span className="ml-2 font-mono-num" style={{ color: 'var(--text-muted)' }}>
-                      → {p.actualRuns} runs
-                    </span>
-                  )}
-                </div>
-                <span
-                  className="font-mono-num text-[11px] font-bold px-2 py-0.5 rounded border uppercase"
-                  style={{
-                    borderColor:
-                      p.status === 'pending'
-                        ? 'var(--border-hairline)'
-                        : p.pointsAwarded === 10
-                          ? 'var(--accent-turf)'
+        <div>
+          <h3 className="text-xs font-semibold uppercase tracking-wider pb-2 border-b" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-muted)' }}>
+            Your picks
+          </h3>
+          <table className="w-full text-xs">
+            <thead>
+              <tr className="border-b text-left" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-muted)' }}>
+                <th className="py-2 font-medium">Over</th>
+                <th className="py-2 font-medium">Pick</th>
+                <th className="py-2 font-medium text-right">Runs</th>
+                <th className="py-2 font-medium text-right">Pts</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
+              {data.myPredictions.slice(0, 8).map((p) => (
+                <tr key={p.id} style={{ borderColor: 'var(--border-hairline)' }}>
+                  <td className="py-2 font-mono-num">I{p.innings}.{p.overNumber}</td>
+                  <td className="py-2 font-mono-num">{p.bucket}</td>
+                  <td className="py-2 font-mono-num text-right" style={{ color: 'var(--text-muted)' }}>
+                    {p.status === 'pending' ? 'Open' : p.status === 'void' ? 'Void' : p.actualRuns}
+                  </td>
+                  <td
+                    className="py-2 font-mono-num font-semibold text-right"
+                    style={{
+                      color:
+                        p.pointsAwarded === 10
+                          ? 'var(--accent-forest)'
                           : p.pointsAwarded === 3
-                            ? 'var(--accent-amber)'
-                            : 'var(--border-hairline)',
-                    color:
-                      p.status === 'pending'
-                        ? 'var(--text-muted)'
-                        : p.pointsAwarded === 10
-                          ? 'var(--accent-turf)'
-                          : p.pointsAwarded === 3
-                            ? 'var(--accent-amber)'
+                            ? 'var(--accent-ochre)'
                             : 'var(--text-muted)',
-                  }}
-                >
-                  {p.status === 'pending' ? 'OPEN' : p.status === 'void' ? 'VOID' : `+${p.pointsAwarded}`}
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
+                    }}
+                  >
+                    {p.status === 'pending' ? '—' : p.pointsAwarded}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

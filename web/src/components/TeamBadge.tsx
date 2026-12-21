@@ -3,41 +3,30 @@ interface TeamBadgeProps {
   size?: number;
 }
 
-const TEAM_PALETTES: Record<string, { bg: string; fg: string; accent: string }> = {
-  DCB: { bg: '#0d4a35', fg: '#f4f7f8', accent: '#f59e0b' },
-  MRM: { bg: '#153a4d', fg: '#f4f7f8', accent: '#10b981' },
+const TEAM_STYLES: Record<string, { bg: string; border: string; text: string }> = {
+  DCB: { bg: '#92400e', border: '#f5cb7f', text: '#fff8ee' },
+  MRM: { bg: '#1e3a5f', border: '#93b9e6', text: '#f4f8fc' },
 };
 
-export function TeamBadge({ teamId, size = 36 }: TeamBadgeProps) {
-  const palette = TEAM_PALETTES[teamId] ?? { bg: '#1e2b32', fg: '#f4f7f8', accent: '#10b981' };
+export function TeamBadge({ teamId, size = 28 }: TeamBadgeProps) {
+  const s = TEAM_STYLES[teamId] ?? { bg: '#374151', border: '#d1d5db', text: '#ffffff' };
   const label = teamId.slice(0, 3).toUpperCase();
 
   return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 40 40"
+    <span
       aria-hidden="true"
-      className="shrink-0"
+      className="inline-flex items-center justify-center rounded-sm font-display font-bold tracking-wider shrink-0 select-none"
+      style={{
+        width: size,
+        height: size,
+        fontSize: Math.round(size * 0.42),
+        backgroundColor: s.bg,
+        color: s.text,
+        border: `1.5px solid ${s.border}`,
+        lineHeight: 1,
+      }}
     >
-      <path
-        d="M20 2 L35 8 L35 22 C35 30 27 36 20 38 C13 36 5 30 5 22 L5 8 Z"
-        fill={palette.bg}
-        stroke={palette.accent}
-        strokeWidth="2"
-      />
-      <text
-        x="20"
-        y="24"
-        textAnchor="middle"
-        fill={palette.fg}
-        fontSize="11"
-        fontWeight="800"
-        fontFamily="Barlow Condensed, sans-serif"
-        letterSpacing="0.5"
-      >
-        {label}
-      </text>
-    </svg>
+      {label}
+    </span>
   );
 }

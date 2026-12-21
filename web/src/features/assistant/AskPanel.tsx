@@ -1,48 +1,56 @@
 import { useState, type FormEvent } from 'react';
-import { MessageSquareText, Send } from 'lucide-react';
 import { api, ApiError, type AskResponse } from '../../lib/api';
 
 interface AskPanelProps {
   matchId: string;
 }
 
-interface QaTurn {
+interface QueryEntry {
   id: number;
   question: string;
   response?: AskResponse;
   error?: string;
 }
 
-const QUICK_CHIPS = [
-  'Who is the top scorer?',
-  'Who is the top wicket taker?',
-  'What is the current run rate?',
-  'How many fours and sixes?',
-  'What is the target?',
-  'Last wicket?',
+const SUGGESTED_QUERIES = [
+  'Top scorer',
+  'Best bowling figures',
+  'Current run rate',
+  'Target',
+  'Last wicket',
+  'Extras breakdown',
 ];
+
+const QUERY_MAP: Record<string, string> = {
+  'Top scorer': 'Who is the top scorer?',
+  'Best bowling figures': 'Who is the top wicket taker?',
+  'Current run rate': 'What is the current run rate?',
+  Target: 'What is the target?',
+  'Last wicket': 'When did the last wicket fall?',
+  'Extras breakdown': 'How many extras?',
+};
 
 export function AskPanel({ matchId }: AskPanelProps) {
   const [question, setQuestion] = useState('');
-  const [turns, setTurns] = useState<QaTurn[]>([]);
+  const [entries, setEntries] = useState<QueryEntry[]>([]);
   const [loading, setLoading] = useState(false);
 
-  const askQuestion = async (raw: string) => {
+  const runQuery = async (raw: string) => {
     const q = raw.trim();
     if (!q || loading) return;
     const id = Date.now();
-    setTurns((prev) => [...prev, { id, question: q }]);
+    setEntries((prev) => [{ id, question: q }, ...prev.slice(0, 9)]);
     setQuestion('');
     setLoading(true);
     try {
       const response = await api.ask(matchId, q);
-      setTurns((prev) => prev.map((t) => (t.id === id ? { ...t, response } : t)));
+      setEntries((prev) => prev.map((e) => (e.id === id ? { ...e, response } : e)));
     } catch (err) {
-      setTurns((prev) =>
-        prev.map((t) =>
-          t.id === id
-            ? { ...t, error: err instanceof ApiError ? err.message : 'Unable to answer right now.' }
-            : t,
+      setEntries((prev) =>
+        prev.map((e) =>
+          e.id === id
+            ? { ...e, error: err instanceof ApiError ? err.message : 'Unable to answer right now.' }
+            : e,
         ),
       );
     } finally {
@@ -52,97 +60,85 @@ export function AskPanel({ matchId }: AskPanelProps) {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
-    void askQuestion(question);
+    void runQuery(question);
   };
 
   return (
-    <section className="surface-card rounded-xl flex flex-col h-[430px] overflow-hidden" aria-label="Ask the Match assistant">
-      <div className="px-4 py-2.5 border-b flex items-center justify-between" style={{ borderColor: 'var(--border-hairline)' }}>
-        <h2 className="text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
-          <MessageSquareText className="w-3.5 h-3.5" style={{ color: 'var(--accent-turf)' }} aria-hidden="true" />
-          Ask the Match
-        </h2>
-        <span className="text-[10px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
-          DB-grounded
-        </span>
+    <div className="space-y-3">
+      <div className="pb-2 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+        <h2 className="text-sm font-bold">Match stats desk</h2>
+        <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
+          Answers are computed from stored match data only. Predictions and off-topic questions are refused.
+        </p>
       </div>
 
-      <div className="px-3 py-2 border-b flex flex-wrap gap-1.5" style={{ borderColor: 'var(--border-hairline)' }}>
-        {QUICK_CHIPS.map((chip) => (
-          <button
-            key={chip}
-            type="button"
-            disabled={loading}
-            onClick={() => void askQuestion(chip)}
-            className="text-[11px] px-2.5 py-1.5 rounded-full border min-h-[32px] disabled:opacity-50"
-            style={{
-              borderColor: 'var(--border-hairline)',
-              backgroundColor: 'var(--bg-elevated)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            {chip}
-          </button>
-        ))}
-      </div>
-
-      <div className="flex-1 overflow-y-auto px-4 py-3 space-y-3">
-        {turns.length === 0 ? (
-          <p className="text-xs text-center py-6" style={{ color: 'var(--text-muted)' }}>
-            Ask about live score, top scorer, wickets, run rate, extras, or overs. Predictions &amp; off-topic queries are refused honestly.
-          </p>
-        ) : (
-          turns.map((turn) => (
-            <div key={turn.id} className="space-y-1.5 text-xs">
-              <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
-                {turn.question}
-              </div>
-              {turn.error ? (
-                <p className="text-xs" style={{ color: 'var(--accent-crimson)' }}>{turn.error}</p>
-              ) : !turn.response ? (
-                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Checking match stats…</p>
-              ) : (
-                <div
-                  className="rounded-lg border p-2.5 space-y-1"
-                  style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-subtle)' }}
-                >
-                  <p style={{ color: 'var(--text-primary)' }}>{turn.response.answer}</p>
-                  <p className="text-[10px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
-                    Grounded at #{turn.response.grounded_seq} · {turn.response.source} · intent: {turn.response.intent}
-                  </p>
-                </div>
-              )}
-            </div>
-          ))
-        )}
-      </div>
-
-      <form onSubmit={handleSubmit} className="p-3 border-t flex items-center gap-2" style={{ borderColor: 'var(--border-hairline)', backgroundColor: 'var(--bg-subtle)' }}>
-        <label htmlFor="ask-input" className="sr-only">Ask a question about the match</label>
+      <form onSubmit={handleSubmit} className="flex gap-2">
+        <label htmlFor="ask-input" className="sr-only">Ask a match statistics question</label>
         <input
           id="ask-input"
           type="text"
           maxLength={300}
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
-          placeholder="Ask about score, bowlers, overs…"
-          className="flex-1 min-w-0 min-h-[44px] rounded-lg border px-3 text-xs"
+          placeholder="e.g. Runs in over 2, top scorer…"
+          className="flex-1 min-w-0 min-h-[44px] rounded-sm border px-3 text-sm"
           style={{
             backgroundColor: 'var(--bg-surface)',
-            borderColor: 'var(--border-hairline)',
+            borderColor: 'var(--border-strong)',
             color: 'var(--text-primary)',
           }}
         />
         <button
           type="submit"
           disabled={loading || !question.trim()}
-          aria-label="Submit question"
-          className="min-w-[44px] min-h-[44px] rounded-lg flex items-center justify-center disabled:opacity-50"
-          style={{ backgroundColor: 'var(--accent-turf)', color: 'var(--text-on-accent)' }}
+          className="min-h-[44px] px-4 rounded-sm text-sm font-semibold disabled:opacity-45 shrink-0"
+          style={{ backgroundColor: 'var(--accent-forest)', color: 'var(--text-on-accent)' }}
         >
-          <Send className="w-4 h-4" aria-hidden="true" />
+          Ask
         </button>
       </form>
-    </section>
+
+      {/* Understated quick query links (no noisy pill soup) */}
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs">
+        {SUGGESTED_QUERIES.map((label) => (
+          <button
+            key={label}
+            type="button"
+            disabled={loading}
+            onClick={() => void runQuery(QUERY_MAP[label] ?? label)}
+            className="underline underline-offset-2 hover:opacity-80 disabled:opacity-50 py-1"
+            style={{ color: 'var(--accent-forest)' }}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+
+      {entries.length > 0 && (
+        <div className="divide-y pt-1" style={{ borderColor: 'var(--border-hairline)' }}>
+          {entries.map((entry) => (
+            <div key={entry.id} className="py-3 space-y-1 text-xs" style={{ borderColor: 'var(--border-hairline)' }}>
+              <div className="font-semibold" style={{ color: 'var(--text-primary)' }}>
+                {entry.question}
+              </div>
+              {entry.error ? (
+                <p style={{ color: 'var(--accent-crimson)' }}>{entry.error}</p>
+              ) : !entry.response ? (
+                <p style={{ color: 'var(--text-muted)' }}>Checking database…</p>
+              ) : (
+                <>
+                  <p className="text-sm leading-snug" style={{ color: 'var(--text-secondary)' }}>
+                    {entry.response.answer}
+                  </p>
+                  <p className="text-[11px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
+                    As of delivery #{entry.response.grounded_seq} · {entry.response.source}
+                  </p>
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

@@ -1,4 +1,3 @@
-import { Flame } from 'lucide-react';
 import type { InningsState, MatchSnapshot } from '@krikbuzz/shared';
 import { TeamBadge } from '../../components/TeamBadge';
 import { OverStrip } from './OverStrip';
@@ -13,156 +12,173 @@ export function ScoreboardHero({ match }: ScoreboardHeroProps) {
       ? match.state.innings2
       : match.state.innings1;
 
+  const firstInn = match.currentInnings === 2 ? match.state.innings1 : null;
   const striker = inn.batters[inn.strikerId];
   const nonStriker = inn.batters[inn.nonStrikerId];
   const bowler = inn.bowlers[inn.bowlerId];
   const needed = inn.target !== null ? Math.max(0, inn.target - inn.runs) : null;
   const ballsLeft = Math.max(0, match.maxOvers * 6 - inn.legalBalls);
+  const currentOverNum = Math.floor(inn.legalBalls / 6) + 1;
+
+  const strikerSr =
+    striker && striker.balls > 0 ? ((striker.runs / striker.balls) * 100).toFixed(1) : '0.0';
+  const nonStrikerSr =
+    nonStriker && nonStriker.balls > 0
+      ? ((nonStriker.runs / nonStriker.balls) * 100).toFixed(1)
+      : '0.0';
+
+  const situationLine = (() => {
+    if (needed !== null && !inn.completed) {
+      return `${inn.battingTeamName} need ${needed} run${needed === 1 ? '' : 's'} from ${ballsLeft} ball${ballsLeft === 1 ? '' : 's'}`;
+    }
+    if (inn.completed && inn.resultText) return inn.resultText;
+    if (match.state.lastResult && inn.legalBalls === 0 && inn.innings === 1) {
+      return `Previous cycle: ${match.state.lastResult}`;
+    }
+    return `${inn.battingTeamName} batting first · ${match.maxOvers}-over simulated exhibition`;
+  })();
 
   return (
-    <section className="surface-card rounded-xl p-4 sm:p-5" aria-label="Live scoreboard">
-      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
-        <div className="flex items-center gap-2 min-w-0">
-          <TeamBadge teamId={inn.battingTeamId} size={38} />
-          <div className="min-w-0">
-            <h1 className="font-display text-xl sm:text-2xl font-bold uppercase tracking-wide truncate">
-              {inn.battingTeamName}
-            </h1>
-            <p className="text-[11px] uppercase tracking-wider truncate" style={{ color: 'var(--text-muted)' }}>
-              vs {inn.bowlingTeamName} · Innings {inn.innings} · Cycle {match.currentCycle}
+    <section
+      aria-label="Live scoreboard"
+      style={{ backgroundColor: 'var(--bg-band)', color: 'var(--text-band)' }}
+    >
+      <div className="max-w-[1240px] mx-auto px-4 sm:px-6 pt-4 pb-4">
+        {/* Match context row */}
+        <div
+          className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-xs pb-3 border-b"
+          style={{ borderColor: 'var(--border-band)', color: 'var(--text-band-muted)' }}
+        >
+          <span>
+            Simulated Demo Match · {match.maxOvers} overs per side · Cycle {match.currentCycle} · Innings {inn.innings}
+          </span>
+          {inn.isFreeHit && (
+            <span
+              className="font-mono-num text-[11px] font-semibold px-2 py-0.5 rounded-sm"
+              style={{ backgroundColor: 'var(--accent-band-gold)', color: '#1a1408' }}
+            >
+              FREE HIT
+            </span>
+          )}
+        </div>
+
+        {/* Scores row */}
+        <div className="mt-3 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div className="min-w-0" aria-live="polite" aria-atomic="true">
+            {/* Completed 1st innings compact line when chasing */}
+            {firstInn && (
+              <div
+                className="flex items-center gap-2 text-xs sm:text-sm mb-1.5"
+                style={{ color: 'var(--text-band-muted)' }}
+              >
+                <TeamBadge teamId={firstInn.battingTeamId} size={20} />
+                <span className="font-medium">{firstInn.battingTeamName}</span>
+                <span className="font-mono-num font-medium" style={{ color: 'var(--text-band)' }}>
+                  {firstInn.runs}/{firstInn.wickets}
+                </span>
+                <span className="font-mono-num text-xs">({firstInn.overs} ov)</span>
+              </div>
+            )}
+
+            {/* Active batting team score */}
+            <div className="flex items-center gap-3 flex-wrap">
+              <TeamBadge teamId={inn.battingTeamId} size={32} />
+              <div className="flex items-baseline gap-2.5 flex-wrap">
+                <span className="font-display text-2xl sm:text-3xl font-bold uppercase tracking-wide">
+                  {inn.battingTeamName}
+                </span>
+                <span className="font-display text-5xl sm:text-6xl font-bold leading-none tabular-nums">
+                  {inn.runs}/{inn.wickets}
+                </span>
+                <span
+                  className="font-mono-num text-base sm:text-lg"
+                  style={{ color: 'var(--text-band-muted)' }}
+                >
+                  ({inn.overs}/{match.maxOvers})
+                </span>
+              </div>
+            </div>
+
+            <p className="mt-2 text-sm font-medium" style={{ color: 'var(--accent-band-gold)' }}>
+              {situationLine}
             </p>
           </div>
-        </div>
 
-        <span
-          className="text-[10px] font-semibold uppercase tracking-wider px-2 py-1 rounded border"
-          style={{
-            borderColor: 'var(--accent-amber)',
-            color: 'var(--accent-amber)',
-            backgroundColor: 'var(--accent-amber-soft)',
-          }}
-        >
-          Simulated Demo · {match.maxOvers} ov
-        </span>
-      </div>
-
-      {/* Main score readout — polite live region for screen readers */}
-      <div className="mt-4 flex flex-wrap items-end justify-between gap-3">
-        <div aria-live="polite" aria-atomic="true">
-          <div className="flex items-baseline gap-2.5">
-            <span className="font-display text-5xl sm:text-6xl font-extrabold leading-none tabular-nums">
-              {inn.runs}/{inn.wickets}
-            </span>
-            <span className="font-mono-num text-lg sm:text-xl font-semibold" style={{ color: 'var(--text-muted)' }}>
-              ({inn.overs}/{match.maxOvers})
-            </span>
-          </div>
-
-          <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-mono-num" style={{ color: 'var(--text-muted)' }}>
-            <span>
-              CRR <strong style={{ color: 'var(--text-primary)' }}>{inn.runRate.toFixed(2)}</strong>
-            </span>
-            {inn.target !== null && (
-              <span>
-                TARGET <strong style={{ color: 'var(--accent-amber)' }}>{inn.target}</strong>
-              </span>
-            )}
+          {/* Right metrics cluster */}
+          <div className="flex flex-wrap sm:flex-col sm:items-end gap-x-5 gap-y-1 text-xs font-mono-num shrink-0">
+            <div>
+              <span style={{ color: 'var(--text-band-muted)' }}>CRR </span>
+              <strong className="text-sm">{inn.runRate.toFixed(2)}</strong>
+            </div>
             {inn.requiredRunRate !== null && (
-              <span>
-                RRR <strong style={{ color: 'var(--accent-turf)' }}>{inn.requiredRunRate.toFixed(2)}</strong>
-              </span>
+              <div>
+                <span style={{ color: 'var(--text-band-muted)' }}>RRR </span>
+                <strong className="text-sm" style={{ color: 'var(--accent-band-gold)' }}>
+                  {inn.requiredRunRate.toFixed(2)}
+                </strong>
+              </div>
             )}
-            <span>
-              EXT <strong style={{ color: 'var(--text-primary)' }}>{inn.extras.total}</strong>
-            </span>
-          </div>
-        </div>
-
-        {inn.isFreeHit && (
-          <div
-            className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-bold uppercase tracking-wider border"
-            style={{
-              borderColor: 'var(--accent-amber)',
-              backgroundColor: 'var(--accent-amber-soft)',
-              color: 'var(--accent-amber)',
-            }}
-          >
-            <Flame className="w-3.5 h-3.5" aria-hidden="true" />
-            FREE HIT
-          </div>
-        )}
-      </div>
-
-      {needed !== null && !inn.completed && (
-        <p
-          className="mt-3 text-xs font-medium rounded-lg px-3 py-2 border"
-          style={{
-            backgroundColor: 'var(--accent-turf-soft)',
-            borderColor: 'var(--border-hairline)',
-            color: 'var(--text-primary)',
-          }}
-        >
-          {inn.battingTeamName} need <strong className="font-mono-num">{needed}</strong> run{needed === 1 ? '' : 's'} from{' '}
-          <strong className="font-mono-num">{ballsLeft}</strong> legal ball{ballsLeft === 1 ? '' : 's'}.
-        </p>
-      )}
-
-      {match.state.lastResult && inn.legalBalls === 0 && inn.innings === 1 && (
-        <p className="mt-3 text-xs" style={{ color: 'var(--text-muted)' }}>
-          Previous cycle result: <strong style={{ color: 'var(--text-primary)' }}>{match.state.lastResult}</strong>
-        </p>
-      )}
-
-      {/* Crease & Bowler strip */}
-      <div
-        className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 pt-3 border-t text-xs"
-        style={{ borderColor: 'var(--border-hairline)' }}
-      >
-        <div className="space-y-1.5">
-          <div className="flex items-center justify-between gap-2">
-            <span className="font-semibold truncate">
-              {striker?.name ?? 'Striker'} <span style={{ color: 'var(--accent-turf)' }}>*</span>
-            </span>
-            <span className="font-mono-num shrink-0">
-              <strong>{striker?.runs ?? 0}</strong> ({striker?.balls ?? 0})
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-2" style={{ color: 'var(--text-muted)' }}>
-            <span className="truncate">{nonStriker?.name ?? 'Non-striker'}</span>
-            <span className="font-mono-num shrink-0">
-              {nonStriker?.runs ?? 0} ({nonStriker?.balls ?? 0})
-            </span>
-          </div>
-          <div className="text-[11px] font-mono-num" style={{ color: 'var(--text-muted)' }}>
-            P&apos;ship: {inn.partnershipRuns} ({inn.partnershipBalls})
-          </div>
-        </div>
-
-        <div className="flex flex-col justify-between sm:border-l sm:pl-3" style={{ borderColor: 'var(--border-hairline)' }}>
-          <div className="flex items-center justify-between gap-2">
-            <span className="uppercase tracking-wider text-[10px]" style={{ color: 'var(--text-muted)' }}>
-              Bowling
-            </span>
-            <span className="font-mono-num text-[11px]" style={{ color: 'var(--text-muted)' }}>
-              Econ {bowler ? bowler.economy.toFixed(2) : '0.00'}
-            </span>
-          </div>
-          <div className="flex items-center justify-between gap-2 mt-1">
-            <span className="font-semibold truncate">{bowler?.name ?? 'Bowler'}</span>
-            <span className="font-mono-num shrink-0">
-              <strong>{bowler?.wickets ?? 0}/{bowler?.runsConceded ?? 0}</strong> ({bowler?.overs ?? '0.0'})
-            </span>
+            {inn.target !== null && (
+              <div>
+                <span style={{ color: 'var(--text-band-muted)' }}>Target </span>
+                <strong className="text-sm">{inn.target}</strong>
+              </div>
+            )}
+            <div>
+              <span style={{ color: 'var(--text-band-muted)' }}>Extras </span>
+              <span>{inn.extras.total}</span>
+            </div>
           </div>
         </div>
       </div>
 
-      {/* 6-box Scorebook Over Strip */}
-      <div className="mt-4 pt-3 border-t" style={{ borderColor: 'var(--border-hairline)' }}>
-        <OverStrip
-          overNumber={Math.floor(inn.legalBalls / 6) + 1}
-          balls={inn.currentOverBalls}
-          overRuns={inn.currentOverRuns}
-        />
+      {/* Sub-band: Batters, Bowler & Current Over strip */}
+      <div style={{ backgroundColor: 'var(--bg-band-deep)', borderTop: '1px solid var(--border-band)' }}>
+        <div className="max-w-[1240px] mx-auto px-4 sm:px-6 py-2.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          {/* Crease & bowler figures */}
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-xs">
+            <div className="flex items-center gap-1.5">
+              <span className="font-semibold">{striker?.name ?? 'Striker'}*</span>
+              <span className="font-mono-num font-semibold" style={{ color: 'var(--accent-band-gold)' }}>
+                {striker?.runs ?? 0}({striker?.balls ?? 0})
+              </span>
+              <span className="hidden sm:inline font-mono-num text-[11px]" style={{ color: 'var(--text-band-muted)' }}>
+                SR {strikerSr}
+              </span>
+            </div>
+
+            <div className="flex items-center gap-1.5" style={{ color: 'var(--text-band-muted)' }}>
+              <span>{nonStriker?.name ?? 'Non-striker'}</span>
+              <span className="font-mono-num" style={{ color: 'var(--text-band)' }}>
+                {nonStriker?.runs ?? 0}({nonStriker?.balls ?? 0})
+              </span>
+              <span className="hidden sm:inline font-mono-num text-[11px]">
+                SR {nonStrikerSr}
+              </span>
+            </div>
+
+            <span className="hidden md:inline" style={{ color: 'var(--border-band)' }}>|</span>
+
+            <div className="flex items-center gap-1.5">
+              <span style={{ color: 'var(--text-band-muted)' }}>Bowl:</span>
+              <span className="font-semibold">{bowler?.name ?? 'Bowler'}</span>
+              <span className="font-mono-num">
+                {bowler?.wickets ?? 0}/{bowler?.runsConceded ?? 0} ({bowler?.overs ?? '0.0'})
+              </span>
+            </div>
+
+            <span className="text-[11px] font-mono-num" style={{ color: 'var(--text-band-muted)' }}>
+              P&apos;ship {inn.partnershipRuns}({inn.partnershipBalls})
+            </span>
+          </div>
+
+          <OverStrip
+            overNumber={currentOverNum}
+            balls={inn.currentOverBalls}
+            overRuns={inn.currentOverRuns}
+            inverted
+          />
+        </div>
       </div>
     </section>
   );

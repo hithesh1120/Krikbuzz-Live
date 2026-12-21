@@ -421,6 +421,7 @@ export function applyDelivery(
     wicketType,
     dismissedPlayerName,
     isFreeHit: wasFreeHit,
+    variationSeed: state.legalBalls + state.currentOverBalls.length,
   });
 
   return {

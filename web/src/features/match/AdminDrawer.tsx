@@ -1,5 +1,4 @@
 import { useState } from 'react';
-import { ShieldCheck } from 'lucide-react';
 import { api, ApiError } from '../../lib/api';
 
 interface AdminDrawerProps {
@@ -7,7 +6,7 @@ interface AdminDrawerProps {
 }
 
 const PRESETS: Array<{ label: string; body?: Record<string, unknown> }> = [
-  { label: 'Random Ball' },
+  { label: 'Bowl random' },
   { label: '0', body: { runsOffBat: 0, extraType: null, isWicket: false } },
   { label: '1', body: { runsOffBat: 1, extraType: null, isWicket: false } },
   { label: '4', body: { runsOffBat: 4, extraType: null, isWicket: false } },
@@ -26,41 +25,44 @@ export function AdminDrawer({ matchId }: AdminDrawerProps) {
     setStatus(null);
     try {
       const res = await api.simulate(matchId, body);
-      setStatus(`Bowled #${res.seq}`);
+      setStatus(`Bowled delivery #${res.seq}`);
     } catch (err) {
-      setStatus(err instanceof ApiError ? err.message : 'Failed to simulate');
+      setStatus(err instanceof ApiError ? err.message : 'Simulation failed.');
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <section className="surface-card rounded-xl p-3.5" aria-label="Admin simulator controls">
-      <div className="flex items-center justify-between gap-2 mb-2.5">
-        <span className="text-[11px] font-semibold uppercase tracking-wider flex items-center gap-1.5" style={{ color: 'var(--accent-amber)' }}>
-          <ShieldCheck className="w-4 h-4" aria-hidden="true" />
-          Admin Controls
+    <div
+      className="px-4 py-2.5 border-b flex flex-wrap items-center gap-2 text-xs"
+      style={{ backgroundColor: 'var(--bg-subtle)', borderColor: 'var(--border-hairline)' }}
+      aria-label="Administrator match controls"
+    >
+      <span className="font-semibold uppercase tracking-wider mr-1" style={{ color: 'var(--accent-ochre)' }}>
+        Admin simulate:
+      </span>
+      {PRESETS.map((p) => (
+        <button
+          key={p.label}
+          type="button"
+          disabled={busy}
+          onClick={() => void bowl(p.body)}
+          className="min-h-[34px] px-2.5 border rounded-sm font-mono-num font-medium disabled:opacity-50"
+          style={{
+            borderColor: 'var(--border-strong)',
+            backgroundColor: 'var(--bg-surface)',
+            color: 'var(--text-primary)',
+          }}
+        >
+          {p.label}
+        </button>
+      ))}
+      {status && (
+        <span className="ml-auto font-mono-num" style={{ color: 'var(--accent-forest)' }}>
+          {status}
         </span>
-        {status && <span className="text-[11px] font-mono-num" style={{ color: 'var(--accent-turf)' }}>{status}</span>}
-      </div>
-      <div className="flex flex-wrap gap-1.5">
-        {PRESETS.map((p) => (
-          <button
-            key={p.label}
-            type="button"
-            disabled={busy}
-            onClick={() => void bowl(p.body)}
-            className="min-h-[38px] px-3 rounded-lg border font-mono-num text-xs font-bold disabled:opacity-50"
-            style={{
-              borderColor: 'var(--border-strong)',
-              backgroundColor: 'var(--bg-elevated)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            {p.label}
-          </button>
-        ))}
-      </div>
-    </section>
+      )}
+    </div>
   );
 }

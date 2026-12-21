@@ -381,10 +381,10 @@ export async function getMatchSnapshot(pool: Pool, matchId: string): Promise<Mat
     ),
     pool.query<BallRow>(
       `${BALL_SELECT}
-       WHERE b.match_id = $1
-       ORDER BY b.seq DESC
-       LIMIT 30`,
-      [matchId],
+       WHERE b.match_id = $1 AND b.cycle_number = $2
+       ORDER BY b.seq ASC
+       LIMIT 300`,
+      [matchId, match.current_cycle],
     ),
     pool.query<SummaryRow>(
       `SELECT cycle_number, innings, summary_text, highlights, stats, source, created_at
@@ -419,7 +419,7 @@ export async function getMatchSnapshot(pool: Pool, matchId: string): Promise<Mat
     ...mapMatchListItem(match),
     players,
     state: match.state_json,
-    recentBalls: recentBallsRes.rows.map(mapBallRow).reverse(),
+    recentBalls: recentBallsRes.rows.map(mapBallRow),
     predictionTarget: computePredictionTarget(match),
     inningsSummaries,
   };

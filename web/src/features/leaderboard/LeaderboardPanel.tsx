@@ -1,5 +1,4 @@
 import { useQuery } from '@tanstack/react-query';
-import { Trophy } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
 import { api } from '../../lib/api';
 
@@ -16,70 +15,69 @@ export function LeaderboardPanel({ matchId }: LeaderboardPanelProps) {
   });
 
   return (
-    <section className="surface-card rounded-xl overflow-hidden" aria-label="Prediction leaderboard">
-      <div className="px-4 py-3 border-b flex items-center justify-between" style={{ borderColor: 'var(--border-hairline)' }}>
-        <h2 className="font-display text-xl font-bold uppercase tracking-wide flex items-center gap-1.5">
-          <Trophy className="w-4 h-4" style={{ color: 'var(--accent-amber)' }} aria-hidden="true" />
-          Leaderboard
-        </h2>
+    <div>
+      <div className="flex items-baseline justify-between gap-2 pb-2 border-b" style={{ borderColor: 'var(--border-hairline)' }}>
+        <h2 className="text-sm font-bold">Prediction standings</h2>
         {data?.currentUser && (
-          <span className="font-mono-num text-[11px]" style={{ color: 'var(--accent-turf)' }}>
+          <span className="text-xs font-mono-num" style={{ color: 'var(--accent-forest)' }}>
             You: #{data.currentUser.rank} ({data.currentUser.totalPoints} pts)
           </span>
         )}
       </div>
 
       {isLoading ? (
-        <p className="p-6 text-center text-xs" style={{ color: 'var(--text-muted)' }}>Loading rankings…</p>
+        <p className="py-5 text-xs" style={{ color: 'var(--text-muted)' }}>Loading standings…</p>
       ) : isError ? (
-        <p className="p-6 text-center text-xs" style={{ color: 'var(--accent-crimson)' }}>Could not load leaderboard.</p>
+        <p className="py-5 text-xs" style={{ color: 'var(--accent-crimson)' }}>Unable to load standings.</p>
       ) : !data || data.entries.length === 0 ? (
-        <p className="p-6 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
-          No scored predictions yet. Make a pick in Predict to climb the board.
+        <p className="py-5 text-xs" style={{ color: 'var(--text-muted)' }}>
+          No predictions have been scored yet. Rankings appear after the first predicted over completes.
         </p>
       ) : (
-        <div className="overflow-x-auto">
-          <table className="w-full text-xs">
-            <thead>
-              <tr className="border-b text-left" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-muted)' }}>
-                <th className="py-2 px-4 font-semibold">#</th>
-                <th className="py-2 px-2 font-semibold">Fan</th>
-                <th className="py-2 px-2 text-right font-semibold">Exact</th>
-                <th className="py-2 px-2 text-right font-semibold">Close</th>
-                <th className="py-2 px-4 text-right font-semibold">Pts</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
-              {data.entries.map((entry) => {
-                const isMe = user?.id === entry.userId;
-                return (
-                  <tr
-                    key={entry.userId}
-                    style={{
-                      borderColor: 'var(--border-hairline)',
-                      backgroundColor: isMe ? 'var(--accent-turf-soft)' : undefined,
-                    }}
-                  >
-                    <td className="py-2.5 px-4 font-mono-num font-bold">{entry.rank}</td>
-                    <td className="py-2.5 px-2 font-semibold truncate max-w-[140px]">
-                      {entry.name} {isMe && <span className="text-[10px]" style={{ color: 'var(--accent-turf)' }}>(you)</span>}
-                    </td>
-                    <td className="py-2.5 px-2 text-right font-mono-num" style={{ color: 'var(--text-muted)' }}>
-                      {entry.exactHits}
-                    </td>
-                    <td className="py-2.5 px-2 text-right font-mono-num" style={{ color: 'var(--text-muted)' }}>
-                      {entry.closeHits}
-                    </td>
-                    <td className="py-2.5 px-4 text-right font-mono-num font-bold" style={{ color: 'var(--accent-turf)' }}>
-                      {entry.totalPoints}
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+        <table className="w-full text-xs">
+          <thead>
+            <tr className="border-b text-left" style={{ borderColor: 'var(--border-hairline)', color: 'var(--text-muted)' }}>
+              <th className="py-2 pr-2 font-medium">#</th>
+              <th className="py-2 pr-2 font-medium">Fan</th>
+              <th className="py-2 px-1.5 text-right font-medium">Exact</th>
+              <th className="py-2 px-1.5 text-right font-medium">Close</th>
+              <th className="py-2 pl-2 text-right font-medium">Pts</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y" style={{ borderColor: 'var(--border-hairline)' }}>
+            {data.entries.map((entry) => {
+              const isMe = user?.id === entry.userId;
+              return (
+                <tr
+                  key={entry.userId}
+                  style={{
+                    borderColor: 'var(--border-hairline)',
+                    backgroundColor: isMe ? 'var(--accent-forest-soft)' : undefined,
+                  }}
+                >
+                  <td className="py-2.5 pr-2 font-mono-num font-semibold">{entry.rank}</td>
+                  <td className="py-2.5 pr-2 font-medium truncate max-w-[140px]">
+                    {entry.name}{isMe ? ' (you)' : ''}
+                  </td>
+                  <td className="py-2.5 px-1.5 text-right font-mono-num" style={{ color: 'var(--text-muted)' }}>
+                    {entry.exactHits}
+                  </td>
+                  <td className="py-2.5 px-1.5 text-right font-mono-num" style={{ color: 'var(--text-muted)' }}>
+                    {entry.closeHits}
+                  </td>
+                  <td className="py-2.5 pl-2 text-right font-mono-num font-semibold" style={{ color: 'var(--accent-forest)' }}>
+                    {entry.totalPoints}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       )}
-    </section>
+
+      <p className="mt-3 text-[11px]" style={{ color: 'var(--text-muted)' }}>
+        Ties break by exact hits, then earliest scored timestamp, then name.
+      </p>
+    </div>
   );
 }

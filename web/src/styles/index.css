@@ -1,43 +1,60 @@
 @import "tailwindcss";
 
 :root,
-[data-theme="dark"] {
-  --bg-canvas: #090e11;
-  --bg-surface: #11191e;
-  --bg-elevated: #162229;
-  --bg-subtle: #0d1419;
-  --border-hairline: #1e2b32;
-  --border-strong: #2d404a;
-  --accent-turf: #10b981;
-  --accent-turf-soft: rgba(16, 185, 129, 0.14);
-  --accent-amber: #f59e0b;
-  --accent-amber-soft: rgba(245, 158, 11, 0.14);
-  --accent-crimson: #ef4444;
-  --accent-crimson-soft: rgba(239, 68, 68, 0.15);
-  --text-primary: #f4f7f8;
-  --text-muted: #8ba0ab;
-  --text-on-accent: #062118;
-  --font-display: "Barlow Condensed", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Telugu", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+[data-theme="light"] {
+  --bg-canvas: #f6f3ec;
+  --bg-surface: #ffffff;
+  --bg-subtle: #efeae0;
+  --bg-band: #123c2d;
+  --bg-band-deep: #0d2c21;
+  --border-hairline: #ddd7c9;
+  --border-strong: #c5bdaa;
+  --border-band: rgba(247, 245, 239, 0.14);
+
+  --text-primary: #181d20;
+  --text-secondary: #3c464c;
+  --text-muted: #5e696f;
+  --text-band: #f7f5ef;
+  --text-band-muted: #b7cbc2;
+
+  --accent-forest: #123c2d;
+  --accent-forest-soft: rgba(18, 60, 45, 0.08);
+  --accent-ochre: #a85b12;
+  --accent-ochre-soft: rgba(168, 91, 18, 0.1);
+  --accent-band-gold: #dfaa55;
+  --accent-crimson: #b42318;
+  --accent-crimson-soft: rgba(180, 35, 24, 0.09);
+  --text-on-accent: #f7f5ef;
+
+  --font-display: "Barlow Condensed", "Source Sans 3", system-ui, sans-serif;
+  --font-sans: "Source Sans 3", "Noto Sans Devanagari", "Noto Sans Telugu", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
-[data-theme="light"] {
-  --bg-canvas: #f6f4ee;
-  --bg-surface: #ffffff;
-  --bg-elevated: #efece3;
-  --bg-subtle: #f1eee6;
-  --border-hairline: #dcd6c8;
-  --border-strong: #c4bba8;
-  --accent-turf: #0d4a35;
-  --accent-turf-soft: rgba(13, 74, 53, 0.1);
-  --accent-amber: #b45309;
-  --accent-amber-soft: rgba(217, 119, 6, 0.12);
-  --accent-crimson: #dc2626;
-  --accent-crimson-soft: rgba(220, 38, 38, 0.1);
-  --text-primary: #11181c;
-  --text-muted: #526067;
-  --text-on-accent: #ffffff;
+[data-theme="dark"] {
+  --bg-canvas: #111518;
+  --bg-surface: #171c20;
+  --bg-subtle: #1d2328;
+  --bg-band: #0f261e;
+  --bg-band-deep: #0b1c16;
+  --border-hairline: #273036;
+  --border-strong: #39464e;
+  --border-band: rgba(236, 234, 228, 0.14);
+
+  --text-primary: #eceae4;
+  --text-secondary: #c9cfd3;
+  --text-muted: #8f9aa1;
+  --text-band: #f2f0e9;
+  --text-band-muted: #9eb5aa;
+
+  --accent-forest: #3c9b73;
+  --accent-forest-soft: rgba(60, 155, 115, 0.13);
+  --accent-ochre: #d69d4c;
+  --accent-ochre-soft: rgba(214, 157, 76, 0.13);
+  --accent-band-gold: #dfb063;
+  --accent-crimson: #e05a52;
+  --accent-crimson-soft: rgba(224, 90, 82, 0.14);
+  --text-on-accent: #0b1c16;
 }
 
 *,
@@ -58,12 +75,8 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-turf);
+  outline: 2px solid var(--accent-forest);
   outline-offset: 2px;
-}
-
-.tabular-nums {
-  font-variant-numeric: tabular-nums;
 }
 
 .font-display {
@@ -75,32 +88,48 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.surface-card {
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.ledger-panel {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-hairline);
 }
 
-@keyframes pulse-live {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.9); }
+.editorial-tab {
+  position: relative;
+  min-height: 44px;
+  padding: 0 2px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: color 120ms ease, border-color 120ms ease;
 }
 
-@keyframes ball-pop {
-  0% { opacity: 0; transform: translateY(-6px); }
-  100% { opacity: 1; transform: translateY(0); }
+.editorial-tab:hover {
+  color: var(--text-primary);
+}
+
+.editorial-tab[aria-selected="true"],
+.editorial-tab[data-active="true"] {
+  color: var(--accent-forest);
+  border-bottom-color: var(--accent-forest);
+}
+
+@keyframes subtle-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
 }
 
 .animate-live-dot {
-  animation: pulse-live 1.8s ease-in-out infinite;
-}
-
-.animate-ball-pop {
-  animation: ball-pop 0.25s ease-out;
+  animation: subtle-pulse 2s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-live-dot,
-  .animate-ball-pop {
+  .animate-live-dot {
     animation: none !important;
   }
   * {

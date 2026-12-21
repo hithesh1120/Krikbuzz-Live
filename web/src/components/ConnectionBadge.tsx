@@ -1,56 +1,41 @@
-import { Radio, RefreshCw, WifiOff } from 'lucide-react';
 import type { ConnectionState } from '../lib/wsClient';
 
 interface ConnectionBadgeProps {
   state: ConnectionState;
   lastSeq: number;
+  inverted?: boolean;
 }
 
-export function ConnectionBadge({ state, lastSeq }: ConnectionBadgeProps) {
-  const isLive = state === 'LIVE';
-  const isOffline = state === 'OFFLINE';
-
+export function ConnectionBadge({ state, lastSeq, inverted = false }: ConnectionBadgeProps) {
   const label =
     state === 'LIVE'
-      ? 'LIVE'
+      ? 'Live'
       : state === 'CATCHING_UP'
-        ? 'CATCHING UP'
+        ? 'Syncing'
         : state === 'RECONNECTING'
-          ? 'RECONNECTING'
-          : 'OFFLINE';
+          ? 'Reconnecting'
+          : 'Offline';
 
-  const color = isLive
-    ? 'var(--accent-turf)'
-    : isOffline
-      ? 'var(--accent-crimson)'
-      : 'var(--accent-amber)';
-
-  const bg = isLive
-    ? 'var(--accent-turf-soft)'
-    : isOffline
-      ? 'var(--accent-crimson-soft)'
-      : 'var(--accent-amber-soft)';
+  const dotColor =
+    state === 'LIVE'
+      ? inverted ? '#4ade80' : '#15803d'
+      : state === 'OFFLINE'
+        ? inverted ? '#f87171' : '#b42318'
+        : inverted ? '#fbbf24' : '#a85b12';
 
   return (
-    <div
-      className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tracking-wider border font-mono-num"
-      style={{ color, backgroundColor: bg, borderColor: color }}
-      aria-label={`Connection status ${label}, sequence ${lastSeq}`}
+    <span
+      className="inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap"
+      style={{ color: inverted ? 'var(--text-band-muted)' : 'var(--text-muted)' }}
+      aria-label={`Feed status ${label}, ball sequence ${lastSeq}`}
     >
-      {isLive ? (
-        <span
-          className="h-2 w-2 rounded-full animate-live-dot"
-          style={{ backgroundColor: color }}
-          aria-hidden="true"
-        />
-      ) : isOffline ? (
-        <WifiOff className="w-3 h-3" aria-hidden="true" />
-      ) : (
-        <RefreshCw className="w-3 h-3" aria-hidden="true" />
-      )}
-      <span>{label}</span>
-      <span className="opacity-75">#{lastSeq}</span>
-      <Radio className="w-3 h-3 hidden sm:inline opacity-60" aria-hidden="true" />
-    </div>
+      <span
+        className={`w-2 h-2 rounded-full shrink-0 ${state === 'LIVE' ? 'animate-live-dot' : ''}`}
+        style={{ backgroundColor: dotColor }}
+        aria-hidden="true"
+      />
+      <span style={{ color: inverted ? 'var(--text-band)' : 'var(--text-primary)' }}>{label}</span>
+      <span className="font-mono-num text-[11px] opacity-80">#{lastSeq}</span>
+    </span>
   );
 }
