@@ -177,6 +177,16 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ text }),
     }),
+  deleteChatMessage: (matchId: string, messageId: string) =>
+    apiRequest<{ deleted: boolean; messageId: string }>(
+      `/api/matches/${encodeURIComponent(matchId)}/chat/${encodeURIComponent(messageId)}`,
+      { method: 'DELETE' },
+    ),
+  clearChat: (matchId: string) =>
+    apiRequest<{ cleared: boolean; deletedCount: number }>(
+      `/api/matches/${encodeURIComponent(matchId)}/chat`,
+      { method: 'DELETE' },
+    ),
   ask: (matchId: string, question: string) =>
     apiRequest<AskResponse>(`/api/matches/${encodeURIComponent(matchId)}/ask`, {
       method: 'POST',
@@ -186,5 +196,38 @@ export const api = {
     apiRequest<{ type: 'ball'; seq: number; ball: BallRecord }>(`/api/matches/${encodeURIComponent(matchId)}/simulate`, {
       method: 'POST',
       body: body ? JSON.stringify(body) : JSON.stringify({}),
+    }),
+  getSimulatorStatus: (matchId: string) =>
+    apiRequest<{ paused: boolean; isLeader: boolean; enabled: boolean }>(
+      `/api/matches/${encodeURIComponent(matchId)}/simulator/status`,
+    ),
+  pauseSimulator: (matchId: string) =>
+    apiRequest<{ paused: boolean; enabled: boolean }>(
+      `/api/matches/${encodeURIComponent(matchId)}/simulator/pause`,
+      { method: 'POST', body: JSON.stringify({}) },
+    ),
+  resumeSimulator: (matchId: string) =>
+    apiRequest<{ paused: boolean; enabled: boolean }>(
+      `/api/matches/${encodeURIComponent(matchId)}/simulator/resume`,
+      { method: 'POST', body: JSON.stringify({}) },
+    ),
+  getPushStatus: () =>
+    apiRequest<{ vapidConfigured: boolean; vapidPublicKey: string | null; subscriberCount: number }>(
+      '/api/push/status',
+    ),
+  subscribePush: (payload: {
+    endpoint: string;
+    keys?: { p256dh?: string; auth?: string };
+    matchId?: string;
+    events?: Array<'wicket' | 'six' | 'innings_end'>;
+  }) =>
+    apiRequest<{ subscribed: boolean; vapidConfigured: boolean; deliveryMode: string }>(
+      '/api/push/subscribe',
+      { method: 'POST', body: JSON.stringify(payload) },
+    ),
+  unsubscribePush: (endpoint: string) =>
+    apiRequest<{ subscribed: boolean; removed: boolean }>('/api/push/subscribe', {
+      method: 'DELETE',
+      body: JSON.stringify({ endpoint }),
     }),
 };

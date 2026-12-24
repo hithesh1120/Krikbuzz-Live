@@ -1,8 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { Pause, Play, Shield, X } from 'lucide-react';
 import { api, ApiError } from '../../lib/api';
 
 interface AdminDrawerProps {
   matchId: string;
+  open: boolean;
+  onClose: () => void;
 }
 
 const PRESETS: Array<{ label: string; body?: Record<string, unknown> }> = [
@@ -16,9 +19,20 @@ const PRESETS: Array<{ label: string; body?: Record<string, unknown> }> = [
   { label: 'W', body: { runsOffBat: 0, extraType: null, isWicket: true, wicketType: 'bowled' } },
 ];
 
-export function AdminDrawer({ matchId }: AdminDrawerProps) {
+export function AdminDrawer({ matchId, open, onClose }: AdminDrawerProps) {
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    api
+      .getSimulatorStatus(matchId)
+      .then((res) => setPaused(res.paused))
+      .catch(() => undefined);
+  }, [matchId, open]);
+
+  if (!open) return null;
 
   const bowl = async (body?: Record<string, unknown>) => {
     setBusy(true);
@@ -33,23 +47,83 @@ export function AdminDrawer({ matchId }: AdminDrawerProps) {
     }
   };
 
+  const togglePause = async () => {
+    setBusy(true);
+    setStatus(null);
+    try {
+      const res = paused
+        ? await api.resumeSimulator(matchId)
+        : await api.pauseSimulator(matchId);
+      setPaused(res.paused);
+      setStatus(res.paused ? 'Auto-sim paused' : 'Auto-sim resumed');
+    } catch (err) {
+      setStatus(err instanceof ApiError ? err.message : 'Failed');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   return (
-    <div className="max-w-[1280px] mx-auto px-4 sm:px-6 pt-3">
-      <div className="card px-3.5 py-2 flex flex-wrap items-center gap-2 text-xs">
-        <span className="font-bold mr-1" style={{ color: 'var(--warning)' }}>Admin controls:</span>
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-3">
+      <div
+        className="card px-3.5 py-2.5 flex flex-wrap items-center gap-2 text-xs"
+        style={{ borderColor: 'rgba(245, 158, 11, 0.45)', backgroundColor: 'var(--warning-soft)' }}
+      >
+        <span className="inline-flex items-center gap-1.5 font-bold mr-1" style={{ color: 'var(--warning)' }}>
+          <Shield className="w-3.5 h-3.5" aria-hidden="true" />
+          Admin Controls
+        </span>
+
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void togglePause()}
+          className="h-8 px-2.5 rounded-lg border inline-flex items-center gap-1.5 font-semibold disabled:opacity-50 cursor-pointer"
+          style={{
+            borderColor: 'var(--border-strong)',
+            backgroundColor: paused ? 'var(--brand-btn-bg, var(--brand))' : 'var(--bg-card)',
+            color: paused ? '#ffffff' : 'var(--text-primary)',
+          }}
+        >
+          {paused ? <Play className="w-3.5 h-3.5" aria-hidden="true" /> : <Pause className="w-3.5 h-3.5" aria-hidden="true" />}
+          {paused ? 'Resume' : 'Pause'}
+        </button>
+
+        <span className="h-5 w-px mx-0.5 hidden sm:inline-block" style={{ backgroundColor: 'var(--border-strong)' }} />
+
         {PRESETS.map((p) => (
           <button
             key={p.label}
             type="button"
             disabled={busy}
             onClick={() => void bowl(p.body)}
-            className="min-h-[32px] px-2.5 rounded-md border font-semibold tnum disabled:opacity-50"
-            style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-muted)', color: 'var(--text-primary)' }}
+            className="h-8 px-2.5 rounded-lg border font-mono font-semibold disabled:opacity-50 cursor-pointer hover:border-[var(--brand)]"
+            style={{
+              borderColor: 'var(--border-strong)',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--text-primary)',
+            }}
           >
             {p.label}
           </button>
         ))}
-        {status && <span className="ml-auto tnum font-semibold" style={{ color: 'var(--brand)' }}>{status}</span>}
+
+        <div className="ml-auto flex items-center gap-2">
+          {status && (
+            <span className="font-mono font-semibold" style={{ color: 'var(--brand)' }}>
+              {status}
+            </span>
+          )}
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close admin controls"
+            className="h-7 w-7 rounded-md border flex items-center justify-center cursor-pointer"
+            style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
       </div>
     </div>
   );

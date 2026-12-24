@@ -8,6 +8,9 @@ import { createLeaderLease, type LeaderLease } from './leaderLock.js';
 export interface SimulatorController {
   start(): void;
   stop(): Promise<void>;
+  pause(): void;
+  resume(): void;
+  isPaused(): boolean;
   isLeader(): boolean;
 }
 
@@ -27,6 +30,7 @@ export function createSimulatorRunner(
   );
 
   let stopped = false;
+  let paused = false;
   let currentlyLeader = false;
   let ticking = false;
   let tickTimer: NodeJS.Timeout | null = null;
@@ -49,7 +53,7 @@ export function createSimulatorRunner(
     const intervalMs = Math.max(500, Math.min(2800, env.BALL_INTERVAL_MS));
 
     const runOneBall = async () => {
-      if (stopped || !currentlyLeader || ticking) return;
+      if (stopped || paused || !currentlyLeader || ticking) return;
       ticking = true;
       try {
         const res = await bowlDelivery(pool, bus, DEMO_MATCH_ID, { hooks });
@@ -124,6 +128,17 @@ export function createSimulatorRunner(
         await lease.release().catch(() => undefined);
         log('sim_leader_released');
       }
+    },
+    pause() {
+      paused = true;
+      log('sim_paused');
+    },
+    resume() {
+      paused = false;
+      log('sim_resumed');
+    },
+    isPaused() {
+      return paused;
     },
     isLeader() {
       return currentlyLeader;

@@ -86,8 +86,10 @@ runIfInfra('Phase 7 integration: chat persistence, WS broadcast, 422 moderation,
   const suffix = `${Date.now()}-${Math.floor(Math.random() * 10000)}`;
   const matchId = `chat-test-${suffix}`;
   const fanEmail = `p7fan-${suffix}@example.com`;
+  const adminEmail = `p7admin-${suffix}@example.com`;
   let fanToken = '';
   let fanId = '';
+  let adminToken = '';
 
   beforeAll(async () => {
     const env = parseEnv({
@@ -136,6 +138,19 @@ runIfInfra('Phase 7 integration: chat persistence, WS broadcast, 422 moderation,
     });
     fanToken = signup.json().token;
     fanId = signup.json().user.id;
+
+    await app.inject({
+      method: 'POST',
+      url: '/api/auth/signup',
+      payload: { email: adminEmail, password: 'password123', name: 'Chat Admin' },
+    });
+    await pool.query(`UPDATE users SET role = 'admin' WHERE email = $1`, [adminEmail]);
+    const adminLogin = await app.inject({
+      method: 'POST',
+      url: '/api/auth/login',
+      payload: { email: adminEmail, password: 'password123' },
+    });
+    adminToken = adminLogin.json().token;
   });
 
   afterAll(async () => {
@@ -147,7 +162,7 @@ runIfInfra('Phase 7 integration: chat persistence, WS broadcast, 422 moderation,
     await app.close();
     await bus.close();
     await pool.query('DELETE FROM matches WHERE id = $1', [matchId]);
-    await pool.query('DELETE FROM users WHERE email = $1', [fanEmail]);
+    await pool.query('DELETE FROM users WHERE email = ANY($1::text[])', [[fanEmail, adminEmail]]);
     await pool.end();
   });
 
@@ -235,5 +250,71 @@ runIfInfra('Phase 7 integration: chat persistence, WS broadcast, 422 moderation,
     });
     expect(sixth.statusCode).toBe(429);
     expect(Number(sixth.headers['retry-after'])).toBeGreaterThanOrEqual(1);
+  });
+
+  it('enforces admin-only chat delete and clear with realtime WS events', async () => {
+    const before = await app.inject({ method: 'GET', url: `/api/matches/${matchId}/chat?limit=50` });
+    const msgs = before.json().messages as Array<{ id: string }>;
+    expect(msgs.length).toBeGreaterThanOrEqual(2);
+    const targetId = msgs[0]!.id;
+
+    // Guest -> 401
+    const guestDel = await app.inject({
+      method: 'DELETE',
+      url: `/api/matches/${matchId}/chat/${targetId}`,
+    });
+    expect(guestDel.statusCode).toBe(401);
+
+    // Fan -> 403
+    const fanDel = await app.inject({
+      method: 'DELETE',
+      url: `/api/matches/${matchId}/chat/${targetId}`,
+      headers: { authorization: `Bearer ${fanToken}` },
+    });
+    expect(fanDel.statusCode).toBe(403);
+
+    const fanClear = await app.inject({
+      method: 'DELETE',
+      url: `/api/matches/${matchId}/chat`,
+      headers: { authorization: `Bearer ${fanToken}` },
+    });
+    expect(fanClear.statusCode).toBe(403);
+
+    // Subscribe WS to verify realtime chat_deleted & chat_cleared
+    const ws = new WebSocket(`${wsBaseUrl}/ws?matchId=${matchId}`);
+    await new Promise<void>((resolve) => ws.once('open', () => resolve()));
+    const events: Array<{ type: string; messageId?: string }> = [];
+    ws.on('message', (raw) => {
+      const parsed = JSON.parse(raw.toString()) as { type: string; messageId?: string };
+      if (parsed.type === 'chat_deleted' || parsed.type === 'chat_cleared') events.push(parsed);
+    });
+    await new Promise((r) => setTimeout(r, 120));
+
+    // Admin deletes single message -> 200
+    const adminDel = await app.inject({
+      method: 'DELETE',
+      url: `/api/matches/${matchId}/chat/${targetId}`,
+      headers: { authorization: `Bearer ${adminToken}` },
+    });
+    expect(adminDel.statusCode).toBe(200);
+    expect(adminDel.json()).toEqual({ deleted: true, messageId: targetId });
+
+    // Admin clears remaining chat -> 200
+    const adminClear = await app.inject({
+      method: 'DELETE',
+      url: `/api/matches/${matchId}/chat`,
+      headers: { authorization: `Bearer ${adminToken}` },
+    });
+    expect(adminClear.statusCode).toBe(200);
+    expect(adminClear.json().cleared).toBe(true);
+
+    await new Promise((r) => setTimeout(r, 180));
+    ws.close();
+
+    expect(events.some((e) => e.type === 'chat_deleted' && e.messageId === targetId)).toBe(true);
+    expect(events.some((e) => e.type === 'chat_cleared')).toBe(true);
+
+    const after = await app.inject({ method: 'GET', url: `/api/matches/${matchId}/chat?limit=50` });
+    expect(after.json().messages).toHaveLength(0);
   });
 });

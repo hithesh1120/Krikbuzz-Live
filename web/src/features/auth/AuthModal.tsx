@@ -5,10 +5,11 @@ import { ApiError } from '../../lib/api';
 
 interface AuthModalProps {
   open: boolean;
+  contextMessage?: string | null;
   onClose: () => void;
 }
 
-export function AuthModal({ open, onClose }: AuthModalProps) {
+export function AuthModal({ open, contextMessage, onClose }: AuthModalProps) {
   const { login, signup } = useAuth();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [name, setName] = useState('');
@@ -63,6 +64,19 @@ export function AuthModal({ open, onClose }: AuthModalProps) {
             <X className="w-4 h-4" />
           </button>
         </div>
+
+        {contextMessage && (
+          <div
+            className="mb-3 rounded-lg px-3 py-2 text-xs font-medium"
+            style={{
+              backgroundColor: 'var(--brand-soft)',
+              color: 'var(--brand)',
+              border: '1px solid rgba(16, 185, 129, 0.3)',
+            }}
+          >
+            {contextMessage}
+          </div>
+        )}
 
         <div className="grid grid-cols-2 p-1 rounded-lg mb-4" style={{ backgroundColor: 'var(--bg-muted)' }}>
           {(['login', 'signup'] as const).map((m) => (

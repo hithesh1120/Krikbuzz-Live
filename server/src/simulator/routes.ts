@@ -6,6 +6,7 @@ import type { AppEnv } from '../config/env.js';
 import { HttpError } from '../middleware/errorHandler.js';
 import type { RealtimeBus } from '../realtime/redis.js';
 import { bowlDelivery, type DeliveryHooks } from './deliveryService.js';
+import type { SimulatorController } from './runner.js';
 
 const matchIdParamsSchema = z.object({
   id: z.string().trim().min(1).max(64),
@@ -31,8 +32,33 @@ export function registerSimulatorRoutes(
   bus: RealtimeBus,
   env: AppEnv,
   hooks: DeliveryHooks = {},
+  simulator: SimulatorController | null = null,
 ): void {
   const { requireAdmin } = createAuthGuards(env);
+
+  app.get('/api/matches/:id/simulator/status', { preHandler: [requireAdmin] }, async () => {
+    return {
+      paused: simulator ? simulator.isPaused() : false,
+      isLeader: simulator ? simulator.isLeader() : false,
+      enabled: env.SIMULATOR_ENABLED,
+    };
+  });
+
+  app.post('/api/matches/:id/simulator/pause', { preHandler: [requireAdmin] }, async () => {
+    simulator?.pause();
+    return {
+      paused: simulator ? simulator.isPaused() : true,
+      enabled: env.SIMULATOR_ENABLED,
+    };
+  });
+
+  app.post('/api/matches/:id/simulator/resume', { preHandler: [requireAdmin] }, async () => {
+    simulator?.resume();
+    return {
+      paused: simulator ? simulator.isPaused() : false,
+      enabled: env.SIMULATOR_ENABLED,
+    };
+  });
 
   app.post('/api/matches/:id/simulate', { preHandler: [requireAdmin] }, async (request, reply) => {
     if (!pool) {

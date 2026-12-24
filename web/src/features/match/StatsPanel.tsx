@@ -105,7 +105,7 @@ export function StatsPanel({ match, balls }: StatsPanelProps) {
           <div>
             <h3 className="text-sm font-bold">Manhattan · Runs per Over</h3>
             <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-              Cycle {match.currentCycle} · Red markers indicate wickets in that over
+              Match #{match.currentCycle} · Red markers indicate wickets in that over
             </p>
           </div>
           <div className="flex items-center gap-3 text-xs">

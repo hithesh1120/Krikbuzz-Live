@@ -63,6 +63,9 @@ export const envSchema = z.object({
   GROQ_MODEL: z.string().min(1).default('openai/gpt-oss-20b'),
   AI_TIMEOUT_MS: z.coerce.number().int().min(500).max(15000).default(2500),
   AI_DAILY_CALL_LIMIT: z.coerce.number().int().min(0).max(100000).default(250),
+  VAPID_PUBLIC_KEY: optionalNonEmpty,
+  VAPID_PRIVATE_KEY: optionalNonEmpty,
+  VAPID_SUBJECT: optionalNonEmpty,
   TRUST_PROXY: booleanFromEnv,
 });
 

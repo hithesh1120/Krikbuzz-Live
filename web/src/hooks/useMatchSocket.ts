@@ -34,10 +34,12 @@ interface UseMatchSocketOptions {
 export function useMatchSocket(options: UseMatchSocketOptions): {
   connectionState: ConnectionState;
   lastSeq: number;
+  latencyMs: number | null;
 } {
   const { matchId, initialLastSeq, enabled, onBall, onEvent } = options;
   const [connectionState, setConnectionState] = useState<ConnectionState>('OFFLINE');
   const [lastSeq, setLastSeq] = useState<number>(initialLastSeq ?? 0);
+  const [latencyMs, setLatencyMs] = useState<number | null>(null);
 
   const lastSeqRef = useRef<number>(initialLastSeq ?? 0);
   const onBallRef = useRef(onBall);
@@ -101,6 +103,16 @@ export function useMatchSocket(options: UseMatchSocketOptions): {
           }
 
           onBallRef.current(payload as unknown as WsBallEvent);
+          const createdRaw = (payload as unknown as WsBallEvent).ball?.createdAt;
+          if (createdRaw) {
+            const parsedTs = Date.parse(createdRaw);
+            if (!Number.isNaN(parsedTs)) {
+              const delta = Date.now() - parsedTs;
+              if (delta >= 0 && delta < 30_000) {
+                setLatencyMs(Math.round(delta));
+              }
+            }
+          }
           // Advance lastSeq strictly AFTER the ball event is validated & applied
           lastSeqRef.current = payload.seq;
           setLastSeq(payload.seq);
@@ -146,5 +158,5 @@ export function useMatchSocket(options: UseMatchSocketOptions): {
     };
   }, [matchId, enabled, hasInitialSeq]);
 
-  return { connectionState, lastSeq };
+  return { connectionState, lastSeq, latencyMs };
 }

@@ -3,30 +3,51 @@ import type { ConnectionState } from '../lib/wsClient';
 interface ConnectionBadgeProps {
   state: ConnectionState;
   lastSeq: number;
+  latencyMs?: number | null;
 }
 
-export function ConnectionBadge({ state, lastSeq }: ConnectionBadgeProps) {
+export function ConnectionBadge({ state, lastSeq, latencyMs }: ConnectionBadgeProps) {
   const isLive = state === 'LIVE';
-  const label =
-    isLive ? 'Live' : state === 'CATCHING_UP' ? 'Syncing' : state === 'RECONNECTING' ? 'Reconnecting' : 'Offline';
-  const dot =
-    isLive ? '#16a34a' : state === 'OFFLINE' ? '#dc2626' : '#d97706';
+  const isOffline = state === 'OFFLINE';
+
+  const label = isLive
+    ? `LIVE · #${lastSeq}`
+    : isOffline
+      ? 'OFFLINE · CACHED'
+      : 'CATCHING UP…';
+
+  const dot = isLive ? '#10b981' : isOffline ? '#ef4444' : '#f59e0b';
+  const bg = isLive
+    ? 'rgba(16, 185, 129, 0.12)'
+    : isOffline
+      ? 'rgba(239, 68, 68, 0.14)'
+      : 'rgba(245, 158, 11, 0.14)';
+  const fg = isLive ? '#059669' : isOffline ? '#dc2626' : '#b45309';
+  const border = isLive
+    ? 'rgba(16, 185, 129, 0.35)'
+    : isOffline
+      ? 'rgba(239, 68, 68, 0.38)'
+      : 'rgba(245, 158, 11, 0.38)';
+
+  const tooltip = isLive
+    ? `WebSocket: Connected · Sequence #${lastSeq}${latencyMs !== null && latencyMs !== undefined ? ` · Last latency ${latencyMs}ms` : ''}`
+    : isOffline
+      ? `WebSocket: Offline · Viewing cached match state (#${lastSeq})`
+      : `WebSocket: Reconnecting and replaying missed balls from #${lastSeq}`;
 
   return (
     <span
-      className="inline-flex items-center gap-1.5 text-xs font-medium whitespace-nowrap"
-      style={{ color: 'var(--text-secondary)' }}
-      aria-label={`Connection ${label}, sequence ${lastSeq}`}
+      title={tooltip}
+      className="inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-[11px] font-semibold tracking-wide font-mono whitespace-nowrap select-none"
+      style={{ backgroundColor: bg, color: fg, border: `1px solid ${border}` }}
+      aria-label={tooltip}
     >
       <span
-        className={`w-2 h-2 rounded-full shrink-0 ${isLive ? 'live-dot' : ''}`}
+        className={`w-1.5 h-1.5 rounded-full shrink-0 ${isLive ? 'live-dot' : ''}`}
         style={{ backgroundColor: dot }}
         aria-hidden="true"
       />
       <span>{label}</span>
-      <span className="tnum text-[11px]" style={{ color: 'var(--text-muted)' }}>
-        #{lastSeq}
-      </span>
     </span>
   );
 }

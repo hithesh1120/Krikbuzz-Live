@@ -19,9 +19,11 @@ import { registerLeaderboardRoutes } from './leaderboard/routes.js';
 import { registerMatchRoutes } from './matches/routes.js';
 import { registerErrorHandler } from './middleware/errorHandler.js';
 import { registerPredictionRoutes } from './predictions/routes.js';
+import { registerPushRoutes } from './push/routes.js';
 import type { RealtimeBus } from './realtime/redis.js';
 import type { DeliveryHooks } from './simulator/deliveryService.js';
 import { registerSimulatorRoutes } from './simulator/routes.js';
+import type { SimulatorController } from './simulator/runner.js';
 
 export interface AppDependencies {
   env: AppEnv;
@@ -30,6 +32,7 @@ export interface AppDependencies {
   staticDir?: string;
   deliveryHooks?: DeliveryHooks;
   ai?: AiAdapter | null;
+  simulator?: SimulatorController | null;
 }
 
 function defaultWebDistDir(): string {
@@ -54,6 +57,8 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
         imgSrc: ["'self'", 'data:', 'blob:'],
+        manifestSrc: ["'self'"],
+        workerSrc: ["'self'"],
         connectSrc: ["'self'", 'ws:', 'wss:', ...env.allowedOriginsList],
         objectSrc: ["'none'"],
         frameAncestors: ["'none'"],
@@ -96,7 +101,8 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
   registerLeaderboardRoutes(app, deps.pool, env);
   registerChatRoutes(app, deps.pool, deps.bus, env, deps.ai ?? null);
   registerAiRoutes(app, deps.pool, deps.ai ?? null);
-  registerSimulatorRoutes(app, deps.pool, deps.bus, env, deps.deliveryHooks);
+  registerPushRoutes(app, env);
+  registerSimulatorRoutes(app, deps.pool, deps.bus, env, deps.deliveryHooks, deps.simulator ?? null);
 
   // Serve built React SPA on the same origin when available
   const staticRoot = deps.staticDir ?? defaultWebDistDir();

@@ -99,7 +99,7 @@ export function ProfileDrawer({ open, matchId, onClose }: ProfileDrawerProps) {
                 <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
                   {history.slice(0, 15).map((p) => (
                     <tr key={p.id} style={{ borderColor: 'var(--border)' }}>
-                      <td className="py-2 tnum">C{p.cycleNumber} · I{p.innings}.{p.overNumber}</td>
+                      <td className="py-2 tnum">M{p.cycleNumber} · I{p.innings}.{p.overNumber}</td>
                       <td className="py-2 tnum">{p.bucket}</td>
                       <td className="py-2 tnum text-right" style={{ color: 'var(--text-muted)' }}>
                         {p.status === 'pending' ? 'Open' : p.status === 'void' ? 'Void' : p.actualRuns}

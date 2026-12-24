@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import type { InningsState, MatchSnapshot, PlayerRecord } from '@krikbuzz/shared';
+import type { InningsState, InningsSummaryRecord, MatchSnapshot, PlayerRecord } from '@krikbuzz/shared';
+import { InningsSummaryBanner } from '../match/BallFeed';
 
 interface ScorecardPanelProps {
   match: MatchSnapshot;
+  summaries?: InningsSummaryRecord[];
 }
 
 function InningsTable({
@@ -156,7 +158,7 @@ function InningsTable({
   );
 }
 
-export function ScorecardPanel({ match }: ScorecardPanelProps) {
+export function ScorecardPanel({ match, summaries = [] }: ScorecardPanelProps) {
   const hasInnings2 = Boolean(match.state.innings2);
   const [selected, setSelected] = useState<1 | 2>(match.currentInnings);
   const activeInnings: 1 | 2 = hasInnings2 ? selected : 1;
@@ -164,9 +166,13 @@ export function ScorecardPanel({ match }: ScorecardPanelProps) {
   const squad = match.players
     .filter((p) => p.teamId === inn.battingTeamId)
     .sort((a, b) => a.battingOrder - b.battingOrder);
+  const activeSummary = summaries.find(
+    (s) => s.cycleNumber === match.currentCycle && s.innings === activeInnings,
+  );
 
   return (
     <div className="space-y-4">
+      {activeSummary && <InningsSummaryBanner summary={activeSummary} />}
       {hasInnings2 && (
         <div className="inline-flex p-1 rounded-lg border" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
           <button

@@ -1,21 +1,33 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Send } from 'lucide-react';
+import { AlertTriangle, Send, Trash2 } from 'lucide-react';
 import { useAuth } from '../../app/AuthContext';
 import { api, ApiError, type ChatMessageItem } from '../../lib/api';
 
 interface ChatPanelProps {
   matchId: string;
   incomingMessages: ChatMessageItem[];
-  onRequireAuth: () => void;
+  deletedEvent?: { seq: number; messageId: string } | null;
+  clearedEvent?: number;
+  onRequireAuth: (message?: string) => void;
 }
 
-export function ChatPanel({ matchId, incomingMessages, onRequireAuth }: ChatPanelProps) {
+export function ChatPanel({
+  matchId,
+  incomingMessages,
+  deletedEvent,
+  clearedEvent,
+  onRequireAuth,
+}: ChatPanelProps) {
   const { user } = useAuth();
+  const isAdmin = user?.role === 'admin';
   const [messages, setMessages] = useState<ChatMessageItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [text, setText] = useState('');
   const [sending, setSending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmClear, setConfirmClear] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [error, setError] = useState<{ status?: number; text: string } | null>(null);
   const [cooldown, setCooldown] = useState(0);
   const endRef = useRef<HTMLDivElement | null>(null);
 
@@ -28,7 +40,7 @@ export function ChatPanel({ matchId, incomingMessages, onRequireAuth }: ChatPane
         if (active) setMessages(res.messages);
       })
       .catch(() => {
-        if (active) setError('Could not load chat history.');
+        if (active) setError({ text: 'Could not load chat history.' });
       })
       .finally(() => {
         if (active) setLoading(false);
@@ -48,6 +60,23 @@ export function ChatPanel({ matchId, incomingMessages, onRequireAuth }: ChatPane
   }, [incomingMessages]);
 
   useEffect(() => {
+    if (!deletedEvent) return;
+    setMessages((prev) => prev.filter((m) => m.id !== deletedEvent.messageId));
+  }, [deletedEvent]);
+
+  useEffect(() => {
+    if (!clearedEvent) return;
+    setMessages([]);
+    setConfirmClear(false);
+  }, [clearedEvent]);
+
+  useEffect(() => {
+    if (!confirmClear) return;
+    const t = window.setTimeout(() => setConfirmClear(false), 4000);
+    return () => window.clearTimeout(t);
+  }, [confirmClear]);
+
+  useEffect(() => {
     if (cooldown <= 0) return;
     const t = window.setInterval(() => setCooldown((c) => Math.max(0, c - 1)), 1000);
     return () => window.clearInterval(t);
@@ -56,6 +85,39 @@ export function ChatPanel({ matchId, incomingMessages, onRequireAuth }: ChatPane
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }, [messages.length]);
+
+  const handleDelete = async (messageId: string) => {
+    if (!isAdmin || deletingId) return;
+    setError(null);
+    setDeletingId(messageId);
+    try {
+      await api.deleteChatMessage(matchId, messageId);
+      setMessages((prev) => prev.filter((m) => m.id !== messageId));
+    } catch (err) {
+      setError({ text: err instanceof ApiError ? err.message : 'Could not delete message.' });
+    } finally {
+      setDeletingId(null);
+    }
+  };
+
+  const handleClear = async () => {
+    if (!isAdmin || clearing) return;
+    if (!confirmClear) {
+      setConfirmClear(true);
+      return;
+    }
+    setError(null);
+    setClearing(true);
+    try {
+      await api.clearChat(matchId);
+      setMessages([]);
+      setConfirmClear(false);
+    } catch (err) {
+      setError({ text: err instanceof ApiError ? err.message : 'Could not clear chat.' });
+    } finally {
+      setClearing(false);
+    }
+  };
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -70,9 +132,9 @@ export function ChatPanel({ matchId, incomingMessages, onRequireAuth }: ChatPane
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 429 && err.retryAfterSeconds) setCooldown(err.retryAfterSeconds);
-        setError(err.message);
+        setError({ status: err.status, text: err.message });
       } else {
-        setError('Could not send message.');
+        setError({ text: 'Could not send message.' });
       }
     } finally {
       setSending(false);
@@ -80,27 +142,92 @@ export function ChatPanel({ matchId, incomingMessages, onRequireAuth }: ChatPane
   };
 
   return (
-    <div className="space-y-3">
-      <div className="flex items-baseline justify-between gap-2">
-        <h3 className="text-sm font-bold">Live Chat</h3>
-        <span className="text-[11px] tnum" style={{ color: 'var(--text-muted)' }}>5 msgs / 10s</span>
+    <div className="flex flex-col h-full min-h-[280px] lg:min-h-0">
+      <div className="flex items-center justify-between gap-2 pb-2.5 border-b shrink-0" style={{ borderColor: 'var(--border)' }}>
+        <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+          Live Chat
+        </h3>
+
+        <div className="flex items-center gap-1.5">
+          {isAdmin && messages.length > 0 && (
+            <button
+              type="button"
+              disabled={clearing}
+              onClick={() => void handleClear()}
+              className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full border cursor-pointer disabled:opacity-50"
+              style={
+                confirmClear
+                  ? {
+                      backgroundColor: 'var(--danger)',
+                      borderColor: 'var(--danger)',
+                      color: '#ffffff',
+                    }
+                  : {
+                      backgroundColor: 'var(--danger-soft)',
+                      borderColor: 'rgba(220, 38, 38, 0.35)',
+                      color: 'var(--danger)',
+                    }
+              }
+              title={confirmClear ? 'Click again to delete all messages' : 'Clear all chat messages (Admin)'}
+            >
+              {clearing ? 'Clearing…' : confirmClear ? 'Confirm clear?' : 'Clear chat'}
+            </button>
+          )}
+          <span
+            className="font-mono text-[10px] font-semibold px-2 py-0.5 rounded-full"
+            style={{
+              backgroundColor: 'var(--bg-muted)',
+              border: '1px solid var(--border)',
+              color: 'var(--text-muted)',
+            }}
+          >
+            5 msgs / 10s
+          </span>
+        </div>
       </div>
 
-      <div className={messages.length > 0 ? 'max-h-[340px] overflow-y-auto pr-1 space-y-2' : ''}>
+      {/* Full-height scrollable message list */}
+      <div className="flex-1 min-h-0 overflow-y-auto slim-scroll py-3 pr-1.5 space-y-2.5">
         {loading ? (
-          <p className="py-3 text-xs" style={{ color: 'var(--text-muted)' }}>Loading messages…</p>
+          <p className="py-6 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
+            Loading messages…
+          </p>
         ) : messages.length === 0 ? (
-          <p className="py-3 text-xs" style={{ color: 'var(--text-muted)' }}>No messages yet.</p>
+          <p className="py-6 text-center text-xs" style={{ color: 'var(--text-muted)' }}>
+            No messages yet. Say hello to fellow fans!
+          </p>
         ) : (
           messages.map((msg) => (
-            <div key={msg.id} className="text-[13px] pb-2 border-b last:border-b-0" style={{ borderColor: 'var(--border)' }}>
-              <div className="flex items-baseline justify-between gap-2">
-                <span className="font-semibold text-xs" style={{ color: msg.userId === user?.id ? 'var(--brand)' : 'var(--text-primary)' }}>
+            <div
+              key={msg.id}
+              className="group text-[13px] pb-2 border-b last:border-b-0"
+              style={{ borderColor: 'var(--border)' }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className="font-semibold text-xs truncate"
+                  style={{ color: msg.userId === user?.id ? 'var(--brand)' : 'var(--text-primary)' }}
+                >
                   {msg.userName}
                 </span>
-                <span className="text-[10px] tnum" style={{ color: 'var(--text-muted)' }}>
-                  {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
-                </span>
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <span className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                    {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                  </span>
+                  {isAdmin && (
+                    <button
+                      type="button"
+                      disabled={deletingId === msg.id}
+                      onClick={() => void handleDelete(msg.id)}
+                      aria-label={`Delete message from ${msg.userName}`}
+                      title="Delete message (Admin)"
+                      className="h-5 w-5 rounded flex items-center justify-center cursor-pointer opacity-70 hover:opacity-100 disabled:opacity-40 transition-opacity"
+                      style={{ color: 'var(--danger)' }}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
+                    </button>
+                  )}
+                </div>
               </div>
               <p className="mt-0.5 break-words leading-snug" style={{ color: 'var(--text-secondary)' }}>
                 {msg.text}
@@ -111,51 +238,75 @@ export function ChatPanel({ matchId, incomingMessages, onRequireAuth }: ChatPane
         <div ref={endRef} />
       </div>
 
-      {error && (
-        <p role="alert" className="text-xs rounded-lg px-3 py-2" style={{ backgroundColor: 'var(--danger-soft)', color: 'var(--danger)' }}>
-          {error}
-        </p>
-      )}
+      {/* Pinned bottom composer */}
+      <div className="pt-2.5 border-t space-y-2 shrink-0" style={{ borderColor: 'var(--border)' }}>
+        {error && (
+          <div
+            role="alert"
+            className="flex items-start gap-2 text-xs rounded-lg px-3 py-2 border"
+            style={{
+              backgroundColor: 'var(--danger-soft)',
+              color: 'var(--danger)',
+              borderColor: 'rgba(220, 38, 38, 0.3)',
+            }}
+          >
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="min-w-0">
+              {error.status === 422 && (
+                <span className="font-bold mr-1">Message blocked:</span>
+              )}
+              <span>{error.text}</span>
+            </div>
+          </div>
+        )}
 
-      {!user ? (
-        <button
-          type="button"
-          onClick={onRequireAuth}
-          className="w-full min-h-[42px] rounded-lg text-sm font-semibold"
-          style={{ backgroundColor: 'var(--brand)', color: 'var(--brand-text)' }}
-        >
-          Sign in to chat
-        </button>
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-1">
-          <div className="flex gap-2">
-            <label htmlFor="chat-input" className="sr-only">Chat message</label>
-            <input
-              id="chat-input"
-              type="text"
-              maxLength={280}
-              value={text}
-              onChange={(e) => setText(e.target.value)}
-              placeholder={cooldown > 0 ? `Cooldown ${cooldown}s…` : 'Write a message…'}
-              className="flex-1 min-w-0 min-h-[42px] rounded-lg border px-3 text-[13px]"
-              style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
-            />
-            <button
-              type="submit"
-              disabled={sending || cooldown > 0 || !text.trim()}
-              aria-label="Send message"
-              className="min-w-[42px] min-h-[42px] rounded-lg flex items-center justify-center disabled:opacity-45"
-              style={{ backgroundColor: 'var(--brand)', color: 'var(--brand-text)' }}
-            >
-              <Send className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
-          <div className="flex justify-between text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            <span>EN / HI / TE moderated</span>
-            <span className="tnum">{text.length}/280</span>
-          </div>
-        </form>
-      )}
+        {!user ? (
+          <button
+            type="button"
+            onClick={() => onRequireAuth('Sign in to join the live fan chat')}
+            className="btn-brand w-full min-h-[40px] rounded-lg text-xs font-bold cursor-pointer"
+          >
+            Sign in to chat
+          </button>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-1">
+            <div className="flex gap-2">
+              <label htmlFor="chat-input" className="sr-only">
+                Chat message
+              </label>
+              <input
+                id="chat-input"
+                type="text"
+                maxLength={280}
+                value={text}
+                onChange={(e) => {
+                  setText(e.target.value);
+                  if (error) setError(null);
+                }}
+                placeholder={cooldown > 0 ? `Cooldown ${cooldown}s…` : 'Write a message…'}
+                className="flex-1 min-w-0 min-h-[40px] rounded-lg border px-3 text-[13px]"
+                style={{
+                  backgroundColor: 'var(--bg-muted)',
+                  borderColor: 'var(--border)',
+                  color: 'var(--text-primary)',
+                }}
+              />
+              <button
+                type="submit"
+                disabled={sending || cooldown > 0 || !text.trim()}
+                aria-label="Send message"
+                className="btn-brand min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center disabled:opacity-45 cursor-pointer"
+              >
+                <Send className="w-4 h-4" aria-hidden="true" />
+              </button>
+            </div>
+            <div className="flex justify-between text-[10px]" style={{ color: 'var(--text-muted)' }}>
+              <span>{isAdmin ? 'Admin moderation active' : 'EN / HI / TE moderated'}</span>
+              <span className="font-mono">{text.length}/280</span>
+            </div>
+          </form>
+        )}
+      </div>
     </div>
   );
 }

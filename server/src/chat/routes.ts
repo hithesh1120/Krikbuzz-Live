@@ -8,10 +8,20 @@ import type { AppEnv } from '../config/env.js';
 import { HttpError } from '../middleware/errorHandler.js';
 import type { RealtimeBus } from '../realtime/redis.js';
 import { createChatRateLimiter } from './rateLimiter.js';
-import { getRecentChatMessages, postChatMessage } from './service.js';
+import {
+  clearMatchChat,
+  deleteChatMessage,
+  getRecentChatMessages,
+  postChatMessage,
+} from './service.js';
 
 const matchIdParamsSchema = z.object({
   id: z.string().trim().min(1).max(64),
+});
+
+const chatMessageParamsSchema = z.object({
+  id: z.string().trim().min(1).max(64),
+  messageId: z.string().uuid(),
 });
 
 const chatHistoryQuerySchema = z.object({
@@ -25,7 +35,7 @@ export function registerChatRoutes(
   env: AppEnv,
   ai: AiAdapter | null,
 ): void {
-  const { requireAuth } = createAuthGuards(env);
+  const { requireAuth, requireAdmin } = createAuthGuards(env);
   const rateLimiter = createChatRateLimiter(bus.getCommandClient(), {
     maxMessages: 5,
     windowMs: 10_000,
@@ -72,6 +82,26 @@ export function registerChatRoutes(
       }
 
       return reply.code(201).send({ message: result.message });
+    },
+  );
+
+  app.delete(
+    '/api/matches/:id/chat/:messageId',
+    { preHandler: [requireAdmin] },
+    async (request) => {
+      const { id, messageId } = chatMessageParamsSchema.parse(request.params);
+      const deleted = await deleteChatMessage(ensurePool(), bus, id, messageId);
+      return { deleted: true, messageId: deleted.messageId };
+    },
+  );
+
+  app.delete(
+    '/api/matches/:id/chat',
+    { preHandler: [requireAdmin] },
+    async (request) => {
+      const { id } = matchIdParamsSchema.parse(request.params);
+      const result = await clearMatchChat(ensurePool(), bus, id);
+      return { cleared: true, deletedCount: result.deletedCount };
     },
   );
 }

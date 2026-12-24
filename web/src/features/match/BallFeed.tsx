@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Sparkles } from 'lucide-react';
 import type { BallRecord, InningsSummaryRecord } from '@krikbuzz/shared';
 import { ballBadgeColors, ballBadgeLabel } from '../scoreboard/OverStrip';
 
@@ -71,10 +71,65 @@ const FILTERS: Array<{ id: FeedFilter; label: string }> = [
   { id: 'extras', label: 'Extras' },
 ];
 
+export function InningsSummaryBanner({ summary }: { summary: InningsSummaryRecord }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <aside
+      className="card overflow-hidden"
+      style={{ borderLeft: '3px solid var(--brand)' }}
+      aria-label={`Innings ${summary.innings} summary`}
+    >
+      <button
+        type="button"
+        aria-expanded={open}
+        onClick={() => setOpen((v) => !v)}
+        className="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--bg-hover)] transition-colors"
+      >
+        <div className="flex items-center gap-2 min-w-0">
+          <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--brand)' }} aria-hidden="true" />
+          <h3 className="text-xs font-bold uppercase tracking-wider truncate" style={{ color: 'var(--text-primary)' }}>
+            Innings {summary.innings} Summary
+          </h3>
+          <span
+            className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full shrink-0"
+            style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--brand)' }}
+          >
+            {summary.source === 'ai' ? 'AI Recap' : 'Match Recap'}
+          </span>
+        </div>
+        {open ? (
+          <ChevronUp className="w-4 h-4 shrink-0 opacity-60" aria-hidden="true" />
+        ) : (
+          <ChevronDown className="w-4 h-4 shrink-0 opacity-60" aria-hidden="true" />
+        )}
+      </button>
+
+      {open && (
+        <div className="px-4 pb-3 pt-1 border-t space-y-2" style={{ borderColor: 'var(--border)' }}>
+          <p className="text-[13px] font-medium leading-snug" style={{ color: 'var(--text-primary)' }}>
+            {summary.summaryText}
+          </p>
+          <ol className="space-y-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
+            {summary.highlights.slice(0, 3).map((h, i) => (
+              <li key={i} className="flex items-baseline gap-2">
+                <span className="font-mono font-bold text-[11px] shrink-0" style={{ color: 'var(--brand)' }}>
+                  0{i + 1}
+                </span>
+                <span>{h}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      )}
+    </aside>
+  );
+}
+
 export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
   const [filter, setFilter] = useState<FeedFilter>('all');
   const [toggledOvers, setToggledOvers] = useState<Record<string, boolean>>({});
 
+  const cycleSummaries = summaries.filter((s) => s.cycleNumber === cycleNumber);
   const allGroups = groupByOver(balls, cycleNumber);
   const filteredGroups =
     filter === 'all'
@@ -83,7 +138,9 @@ export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
           .map((g) => ({ ...g, balls: g.balls.filter((b) => matchesFilter(b, filter)) }))
           .filter((g) => g.balls.length > 0);
 
-  const anyAi = balls.some((b) => b.cycleNumber === cycleNumber && b.commentarySource === 'ai');
+  const cycleBalls = balls.filter((b) => b.cycleNumber === cycleNumber);
+  const anyAi = cycleBalls.some((b) => b.commentarySource === 'ai');
+  const latestSeq = cycleBalls.length > 0 ? cycleBalls[cycleBalls.length - 1]!.seq : null;
 
   const toggleOver = (key: string, defaultExpanded: boolean) => {
     setToggledOvers((prev) => ({
@@ -93,42 +150,19 @@ export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
   };
 
   return (
-    <div className="space-y-4">
-      {summaries.map((sum) => (
-        <aside
-          key={`${sum.cycleNumber}-${sum.innings}`}
-          className="card p-4"
-          style={{ borderLeft: '3px solid var(--brand)' }}
-          aria-label={`Innings ${sum.innings} summary`}
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
-            <h3 className="text-sm font-bold">Innings {sum.innings} Summary</h3>
-            <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-              {sum.source === 'ai' ? 'AI-polished · verified stats' : 'Match summary'}
-            </span>
-          </div>
-          <p className="text-[13px] font-medium mb-2" style={{ color: 'var(--text-primary)' }}>
-            {sum.summaryText}
-          </p>
-          <ul className="space-y-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-            {sum.highlights.map((h, i) => (
-              <li key={i} className="flex gap-2">
-                <span className="font-bold tnum" style={{ color: 'var(--brand)' }}>·</span>
-                <span>{h}</span>
-              </li>
-            ))}
-          </ul>
-        </aside>
+    <div className="space-y-3">
+      {cycleSummaries.map((sum) => (
+        <InningsSummaryBanner key={`${sum.cycleNumber}-${sum.innings}`} summary={sum} />
       ))}
 
       <div className="card overflow-hidden">
-        {/* Header + User-friendly quick filter pills */}
+        {/* Header + Quick filters + Honest Commentary Source Badge */}
         <div
-          className="px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b"
+          className="px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b"
           style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)' }}
         >
           <div className="flex items-center gap-3 flex-wrap">
-            <h2 className="text-xs font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
+            <h2 className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
               Commentary
             </h2>
             <div className="inline-flex items-center gap-1" role="group" aria-label="Filter commentary">
@@ -140,11 +174,15 @@ export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setFilter(f.id)}
-                    className="px-2.5 py-1 rounded-full text-[11px] font-semibold transition-colors cursor-pointer"
+                    className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer"
                     style={
                       active
-                        ? { backgroundColor: 'var(--brand)', color: 'var(--brand-text)' }
-                        : { backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }
+                        ? { backgroundColor: 'var(--brand-btn-bg, var(--brand))', color: 'var(--brand-text)' }
+                        : {
+                            backgroundColor: 'var(--bg-card)',
+                            color: 'var(--text-secondary)',
+                            border: '1px solid var(--border)',
+                          }
                     }
                   >
                     {f.label}
@@ -154,8 +192,18 @@ export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
             </div>
           </div>
 
-          <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-            {anyAi ? 'AI + Template' : 'Automated template commentary'}
+          <span
+            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[11px] font-medium"
+            style={{
+              backgroundColor: anyAi ? 'var(--brand-soft)' : 'var(--bg-card)',
+              border: `1px solid ${anyAi ? 'rgba(16, 185, 129, 0.35)' : 'var(--border)'}`,
+              color: anyAi ? 'var(--brand)' : 'var(--text-muted)',
+            }}
+          >
+            {anyAi && (
+              <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: 'var(--brand)' }} aria-hidden="true" />
+            )}
+            <span>{anyAi ? 'AI Commentary' : 'Live Feed'}</span>
           </span>
         </div>
 
@@ -163,14 +211,14 @@ export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
           <div className="p-8 text-center space-y-2">
             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
               {filter === 'all'
-                ? `Waiting for the first delivery of Cycle ${cycleNumber}…`
-                : `No ${filter === 'boundaries' ? 'fours or sixes' : filter} recorded in this cycle yet.`}
+                ? `Waiting for the first delivery of Match #${cycleNumber}…`
+                : `No ${filter === 'boundaries' ? 'fours or sixes' : filter} recorded in this match yet.`}
             </p>
             {filter !== 'all' && (
               <button
                 type="button"
                 onClick={() => setFilter('all')}
-                className="text-xs font-semibold underline underline-offset-2"
+                className="text-xs font-semibold underline underline-offset-2 cursor-pointer"
                 style={{ color: 'var(--brand)' }}
               >
                 Show all deliveries
@@ -180,7 +228,6 @@ export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
         ) : (
           <div>
             {filteredGroups.map((group, idx) => {
-              // Latest 2 overs stay expanded by default; older overs collapse smoothly (always expanded when filtering)
               const defaultExpanded = filter !== 'all' || idx < 2;
               const isExpanded = toggledOvers[group.key] ?? defaultExpanded;
 
@@ -190,26 +237,33 @@ export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
                     type="button"
                     aria-expanded={isExpanded}
                     onClick={() => toggleOver(group.key, defaultExpanded)}
-                    className="w-full px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 border-b text-xs text-left cursor-pointer hover:bg-[var(--bg-hover)] transition-colors"
+                    className="w-full px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b text-xs text-left cursor-pointer hover:bg-[var(--bg-hover)] transition-colors"
                     style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)' }}
                   >
                     <div className="flex items-center gap-2.5 flex-wrap">
-                      <span className="font-bold text-[12px]" style={{ color: 'var(--text-primary)' }}>
+                      <span className="font-display font-extrabold text-sm tracking-wide uppercase" style={{ color: 'var(--text-primary)' }}>
                         {group.completed ? `END OF OVER ${group.overNumber}` : `OVER ${group.overNumber}`}
                       </span>
                       <span
-                        className="tnum px-2 py-0.5 rounded-full font-semibold"
-                        style={{ backgroundColor: 'var(--bg-card)', border: '1px solid var(--border)', color: 'var(--text-primary)' }}
+                        className="font-mono px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                        style={{
+                          backgroundColor: 'var(--bg-card)',
+                          border: '1px solid var(--border)',
+                          color: 'var(--text-primary)',
+                        }}
                       >
-                        {group.runs} run{group.runs === 1 ? '' : 's'}{group.wickets > 0 ? `, ${group.wickets} wkt` : ''}
+                        {group.runs} run{group.runs === 1 ? '' : 's'}
+                        {group.wickets > 0 ? `, ${group.wickets} wkt` : ''}
                       </span>
                       <span style={{ color: 'var(--text-muted)' }}>
                         {group.bowlerName} · Inn {group.innings}
                       </span>
                     </div>
 
-                    <div className="flex items-center gap-2 tnum font-bold" style={{ color: 'var(--text-primary)' }}>
-                      <span>{group.teamId} {group.endScore}</span>
+                    <div className="flex items-center gap-2 font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>
+                      <span>
+                        {group.teamId} {group.endScore}
+                      </span>
                       {isExpanded ? (
                         <ChevronUp className="w-4 h-4 opacity-60" aria-hidden="true" />
                       ) : (
@@ -223,39 +277,56 @@ export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
                       {[...group.balls].reverse().map((ball) => {
                         const colors = ballBadgeColors(ball);
                         const lbl = ballBadgeLabel(ball);
-                        const isWideBadge = lbl.length > 2;
+                        const isWideBadge = lbl.length >= 2;
+                        const isLatest = ball.seq === latestSeq;
+                        const accentStripe = colors.accent ?? 'transparent';
                         return (
                           <li
                             key={ball.seq}
-                            className="px-4 py-3 flex items-start gap-3 transition-colors"
+                            className={`px-4 py-2.5 flex items-start gap-3 transition-colors border-l-2 ${isLatest ? 'ball-slide-in' : ''}`}
                             style={{
-                              borderColor: 'var(--border)',
+                              borderBottomColor: 'var(--border)',
+                              borderLeftColor: accentStripe,
                               backgroundColor: ball.isWicket ? 'var(--danger-soft)' : undefined,
                             }}
                           >
-                            <div className="flex items-center gap-2.5 shrink-0 pt-0.5 w-[68px]">
-                              <span className="tnum text-xs font-semibold w-6 text-right" style={{ color: 'var(--text-muted)' }}>
+                            <div className="flex items-center gap-2 shrink-0 pt-0.5 w-[72px]">
+                              <span
+                                className="font-mono text-xs font-medium w-7 text-right"
+                                style={{ color: 'var(--text-muted)' }}
+                              >
                                 {ball.overNumber - 1}.{ball.ballInOver}
                               </span>
                               <span
-                                className={`h-7 ${isWideBadge ? 'px-1.5 rounded-full' : 'w-7 rounded-full'} inline-flex items-center justify-center tnum text-[11px] font-bold shrink-0`}
-                                style={{ backgroundColor: colors.bg, color: colors.fg }}
+                                className={`h-6 ${isWideBadge ? 'px-1.5 min-w-[26px] rounded-md' : 'w-6 rounded-full'} inline-flex items-center justify-center font-mono text-[11px] font-bold shrink-0 leading-none`}
+                                style={{
+                                  backgroundColor: colors.bg,
+                                  color: colors.fg,
+                                  border: `1px solid ${colors.border}`,
+                                }}
                               >
                                 {lbl}
                               </span>
                             </div>
 
-                            <div className="min-w-0 flex-1 text-[13px] leading-relaxed">
+                            <div className="min-w-0 flex-1 text-[13px] leading-snug">
                               <span className="font-semibold" style={{ color: 'var(--text-primary)' }}>
                                 {ball.bowlerName} to {ball.strikerName},{' '}
                               </span>
                               <span style={{ color: 'var(--text-secondary)' }}>
                                 {ball.commentaryText}
                               </span>
-                              <div className="mt-0.5 text-[11px] tnum flex items-center gap-2" style={{ color: 'var(--text-muted)' }}>
-                                <span>{ball.scoreSnapshot.battingTeamId} {ball.scoreSnapshot.runs}/{ball.scoreSnapshot.wickets}</span>
+                              <div className="mt-0.5 text-[11px] font-mono flex items-center gap-2" style={{ color: 'var(--text-muted)' }}>
+                                <span>
+                                  {ball.scoreSnapshot.battingTeamId} {ball.scoreSnapshot.runs}/{ball.scoreSnapshot.wickets}
+                                </span>
                                 {ball.commentarySource === 'ai' && (
-                                  <span className="font-semibold" style={{ color: 'var(--brand)' }}>AI</span>
+                                  <span
+                                    className="font-sans font-semibold px-1.5 rounded"
+                                    style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--brand)' }}
+                                  >
+                                    AI
+                                  </span>
                                 )}
                               </div>
                             </div>

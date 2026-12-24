@@ -125,3 +125,66 @@ export async function postChatMessage(
 
   return { message };
 }
+
+export async function deleteChatMessage(
+  pool: Pool,
+  bus: RealtimeBus,
+  matchId: string,
+  messageId: string,
+): Promise<{ messageId: string }> {
+  const exists = await matchExists(pool, matchId);
+  if (!exists) {
+    throw new HttpError(404, 'Match not found', 'MATCH_NOT_FOUND');
+  }
+
+  const { rows } = await pool.query<{ id: string }>(
+    `DELETE FROM chat_messages
+     WHERE match_id = $1 AND id = $2
+     RETURNING id`,
+    [matchId, messageId],
+  );
+  const deleted = rows[0];
+  if (!deleted) {
+    throw new HttpError(404, 'Message not found', 'MESSAGE_NOT_FOUND');
+  }
+
+  await bus
+    .publish(
+      matchChannel(matchId),
+      JSON.stringify({
+        type: 'chat_deleted',
+        matchId,
+        messageId: deleted.id,
+      }),
+    )
+    .catch(() => undefined);
+
+  return { messageId: deleted.id };
+}
+
+export async function clearMatchChat(
+  pool: Pool,
+  bus: RealtimeBus,
+  matchId: string,
+): Promise<{ deletedCount: number }> {
+  const exists = await matchExists(pool, matchId);
+  if (!exists) {
+    throw new HttpError(404, 'Match not found', 'MATCH_NOT_FOUND');
+  }
+
+  const result = await pool.query(`DELETE FROM chat_messages WHERE match_id = $1`, [matchId]);
+  const deletedCount = result.rowCount ?? 0;
+
+  await bus
+    .publish(
+      matchChannel(matchId),
+      JSON.stringify({
+        type: 'chat_cleared',
+        matchId,
+        deletedCount,
+      }),
+    )
+    .catch(() => undefined);
+
+  return { deletedCount };
+}

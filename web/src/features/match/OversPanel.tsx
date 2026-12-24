@@ -54,7 +54,7 @@ export function OversPanel({ balls, cycleNumber }: OversPanelProps) {
         className="px-4 py-2.5 border-b text-xs font-bold uppercase tracking-wider"
         style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
       >
-        Over-by-Over Breakdown · Cycle {cycleNumber}
+        Over-by-Over · Match #{cycleNumber}
       </div>
 
       {rows.length === 0 ? (
@@ -89,12 +89,12 @@ export function OversPanel({ balls, cycleNumber }: OversPanelProps) {
                   const c = ballBadgeColors(b);
                   const lbl = ballBadgeLabel(b);
                   return (
-                    <span
-                      key={b.seq}
-                      className={`h-7 ${lbl.length > 2 ? 'px-2 rounded-full' : 'w-7 rounded-full'} inline-flex items-center justify-center tnum text-[11px] font-bold`}
-                      style={{ backgroundColor: c.bg, color: c.fg }}
-                      title={b.commentaryText}
-                    >
+                      <span
+                        key={b.seq}
+                        className={`h-6 ${lbl.length >= 2 ? 'px-1.5 min-w-[24px] rounded-md' : 'w-6 rounded-full'} inline-flex items-center justify-center font-mono text-[11px] font-bold leading-none`}
+                        style={{ backgroundColor: c.bg, color: c.fg, border: `1px solid ${c.border}` }}
+                        title={b.commentaryText}
+                      >
                       {lbl}
                     </span>
                   );

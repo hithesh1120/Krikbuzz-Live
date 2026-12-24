@@ -72,11 +72,11 @@ async function main(): Promise<void> {
       }
     : {};
 
-  const app = await buildApp({ env, pool, bus, deliveryHooks, ai });
+  const simulator = pool ? createSimulatorRunner(pool, bus, env, deliveryHooks) : null;
+  const app = await buildApp({ env, pool, bus, deliveryHooks, ai, simulator });
   const wsHub = createWsHub(pool, bus, env.INSTANCE_ID);
   wsHub.attach(app.server);
   const outboxWorker = pool ? createOutboxWorker(pool, bus) : null;
-  const simulator = pool ? createSimulatorRunner(pool, bus, env, deliveryHooks) : null;
 
   const shutdown = async (signal: string) => {
     app.log.info({ signal }, 'Shutting down gracefully');
