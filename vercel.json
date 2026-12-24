@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "env -u NODE_ENV -u NPM_CONFIG_PRODUCTION -u npm_config_production -u NPM_CONFIG_OMIT -u npm_config_omit npm install --include=dev --no-audit --no-fund && ls node_modules/.bin/tsc",
+  "installCommand": "npm install --include=dev --no-audit --no-fund",
   "buildCommand": "npm run build -w @krikbuzz/shared && npm run build -w @krikbuzz/web",
   "outputDirectory": "web/dist",
   "rewrites": [
