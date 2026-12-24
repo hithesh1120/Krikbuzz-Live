@@ -1,0 +1,12 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "installCommand": "npm install",
+  "buildCommand": "npm run build -w @krikbuzz/shared && npm run build -w @krikbuzz/web",
+  "outputDirectory": "web/dist",
+  "rewrites": [
+    {
+      "source": "/((?!api/|ws|assets/|manifest\\.webmanifest|sw\\.js|icon\\.svg).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
