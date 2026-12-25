@@ -38,7 +38,7 @@ export interface AppDependencies {
 
 function defaultWebDistDir(): string {
   const currentDir = dirname(fileURLToPath(import.meta.url));
-  return resolve(currentDir, '../../web/dist');
+  return resolve(currentDir, '../../frontend/dist');
 }
 
 export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> {

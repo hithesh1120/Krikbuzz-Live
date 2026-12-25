@@ -1,17 +1,17 @@
-# Stage 1: Build shared, server, and web workspaces
+# Stage 1: Build shared, backend, and frontend workspaces
 FROM node:24-alpine AS builder
 WORKDIR /app
 
 COPY package.json package-lock.json tsconfig.base.json ./
 COPY shared/package.json ./shared/
-COPY server/package.json ./server/
-COPY web/package.json ./web/
+COPY backend/package.json ./backend/
+COPY frontend/package.json ./frontend/
 
 RUN npm ci
 
 COPY shared ./shared
-COPY server ./server
-COPY web ./web
+COPY backend ./backend
+COPY frontend ./frontend
 
 RUN npm run build
 
@@ -25,15 +25,15 @@ ENV HOST=0.0.0.0
 
 COPY package.json package-lock.json ./
 COPY shared/package.json ./shared/
-COPY server/package.json ./server/
-COPY web/package.json ./web/
+COPY backend/package.json ./backend/
+COPY frontend/package.json ./frontend/
 
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=builder /app/shared/dist ./shared/dist
-COPY --from=builder /app/server/dist ./server/dist
-COPY --from=builder /app/server/migrations ./server/migrations
-COPY --from=builder /app/web/dist ./web/dist
+COPY --from=builder /app/backend/dist ./backend/dist
+COPY --from=builder /app/backend/migrations ./backend/migrations
+COPY --from=builder /app/frontend/dist ./frontend/dist
 
 USER node
 
@@ -42,4 +42,4 @@ EXPOSE 3000
 HEALTHCHECK --interval=15s --timeout=5s --start-period=20s --retries=3 \
   CMD node -e "fetch('http://127.0.0.1:' + (process.env.PORT || 3000) + '/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
 
-CMD ["node", "server/dist/index.js"]
+CMD ["node", "backend/dist/index.js"]

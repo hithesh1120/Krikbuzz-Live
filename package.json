@@ -8,8 +8,8 @@
   },
   "workspaces": [
     "shared",
-    "server",
-    "web"
+    "backend",
+    "frontend"
   ],
   "scripts": {
     "build": "npm run build -w @krikbuzz/shared && npm run build -w @krikbuzz/server && npm run build -w @krikbuzz/web",
