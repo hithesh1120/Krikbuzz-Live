@@ -92,7 +92,7 @@ export function RecentTicker({ balls, cycleNumber, innings }: RecentTickerProps)
   }
 
   return (
-    <div className="relative" aria-label="Recent deliveries">
+    <div className="relative min-w-0" aria-label="Recent deliveries">
       <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 pr-6">
         <span className="text-[11px] font-semibold uppercase tracking-wider shrink-0" style={{ color: 'var(--text-muted)' }}>
           Recent

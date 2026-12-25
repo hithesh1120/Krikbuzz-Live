@@ -51,7 +51,7 @@ export function OversPanel({ balls, cycleNumber }: OversPanelProps) {
   return (
     <div className="card overflow-hidden">
       <div
-        className="px-4 py-2.5 border-b text-xs font-bold uppercase tracking-wider"
+        className="px-3 sm:px-4 py-2.5 border-b text-xs font-bold uppercase tracking-wider"
         style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
       >
         Over-by-Over · Match #{cycleNumber}
@@ -66,10 +66,10 @@ export function OversPanel({ balls, cycleNumber }: OversPanelProps) {
           {rows.map((row) => (
             <li
               key={row.key}
-              className="px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5"
+              className="px-3 sm:px-4 py-3 flex flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 gap-y-2"
               style={{ borderColor: 'var(--border)' }}
             >
-              <div className="flex items-center gap-3 min-w-0 sm:w-44 shrink-0">
+              <div className="order-1 flex items-center gap-3 min-w-0 sm:w-44 shrink-0">
                 <div className="w-14 shrink-0">
                   <div className="text-xs font-bold tnum">Ov {row.overNumber}</div>
                   <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
@@ -84,7 +84,7 @@ export function OversPanel({ balls, cycleNumber }: OversPanelProps) {
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-1.5 flex-1">
+              <div className="order-3 sm:order-2 w-full sm:w-auto flex flex-wrap items-center gap-1.5 sm:flex-1">
                 {row.balls.map((b) => {
                   const c = ballBadgeColors(b);
                   const lbl = ballBadgeLabel(b);
@@ -101,7 +101,7 @@ export function OversPanel({ balls, cycleNumber }: OversPanelProps) {
                 })}
               </div>
 
-              <div className="tnum text-sm font-bold shrink-0 sm:text-right">
+              <div className="order-2 sm:order-3 tnum text-sm font-bold shrink-0 sm:text-right">
                 {row.scoreAfter}
               </div>
             </li>

@@ -1,7 +1,7 @@
 export function BrandLogo() {
   return (
-    <span className="inline-flex items-center gap-2 select-none">
-      <svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" className="shrink-0">
+    <span className="inline-flex items-center gap-1.5 sm:gap-2 select-none">
+      <svg viewBox="0 0 28 28" aria-hidden="true" className="w-[22px] h-[22px] min-[380px]:w-6 min-[380px]:h-6 sm:w-7 sm:h-7 shrink-0">
         <defs>
           <linearGradient id="kb-ball-grad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stopColor="#10b981" />
@@ -26,15 +26,15 @@ export function BrandLogo() {
           strokeLinecap="round"
         />
       </svg>
-      <span className="inline-flex items-center gap-1.5 leading-none">
+      <span className="inline-flex items-center gap-1 sm:gap-1.5 leading-none">
         <span
-          className="text-[18px] font-bold tracking-tight"
+          className="text-[14px] min-[380px]:text-[16px] sm:text-[18px] font-bold tracking-tight"
           style={{ color: 'var(--text-primary)' }}
         >
           krikbuzz
         </span>
         <span
-          className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-full"
+          className="text-[8.5px] min-[380px]:text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1 sm:px-1.5 py-0.5 rounded-full"
           style={{
             backgroundColor: 'rgba(220, 38, 38, 0.14)',
             color: 'var(--danger)',

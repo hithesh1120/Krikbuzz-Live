@@ -79,7 +79,7 @@ export function RunWormChart({
   const p2 = selectedOver !== null ? s2.find((p) => p.over === selectedOver) : s2[s2.length - 1];
 
   return (
-    <section className="card p-4">
+    <section className="card p-3 sm:p-4">
       <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
         <div>
           <h3 className="text-sm font-bold">Worm · Cumulative Runs</h3>
@@ -120,7 +120,7 @@ export function RunWormChart({
           return (
             <g key={f}>
               <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="var(--border)" strokeWidth="1" />
-              <text x={padL - 6} y={y + 3} textAnchor="end" fontSize="9.5" fill="var(--text-muted)">
+              <text x={padL - 6} y={y + 3} textAnchor="end" fontSize="11" fill="var(--text-muted)">
                 {Math.round(maxRuns * f)}
               </text>
             </g>
@@ -128,7 +128,7 @@ export function RunWormChart({
         })}
 
         {Array.from({ length: maxOvers + 1 }, (_, ov) => (
-          <text key={ov} x={toX(ov)} y={height - 7} textAnchor="middle" fontSize="10" fill="var(--text-muted)">
+          <text key={ov} x={toX(ov)} y={height - 6} textAnchor="middle" fontSize="11" fill="var(--text-muted)">
             {ov}
           </text>
         ))}

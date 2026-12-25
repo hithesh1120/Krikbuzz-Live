@@ -64,9 +64,9 @@ export function AdminDrawer({ matchId, open, onClose }: AdminDrawerProps) {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-3">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-3">
       <div
-        className="card px-3.5 py-2.5 flex flex-wrap items-center gap-2 text-xs"
+        className="card px-3 sm:px-3.5 py-2.5 flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs"
         style={{ borderColor: 'rgba(245, 158, 11, 0.45)', backgroundColor: 'var(--warning-soft)' }}
       >
         <span className="inline-flex items-center gap-1.5 font-bold mr-1" style={{ color: 'var(--warning)' }}>
@@ -78,7 +78,7 @@ export function AdminDrawer({ matchId, open, onClose }: AdminDrawerProps) {
           type="button"
           disabled={busy}
           onClick={() => void togglePause()}
-          className="h-8 px-2.5 rounded-lg border inline-flex items-center gap-1.5 font-semibold disabled:opacity-50 cursor-pointer"
+          className="h-9 sm:h-8 px-2.5 rounded-lg border inline-flex items-center gap-1.5 font-semibold disabled:opacity-50 cursor-pointer"
           style={{
             borderColor: 'var(--border-strong)',
             backgroundColor: paused ? 'var(--brand-btn-bg, var(--brand))' : 'var(--bg-card)',
@@ -97,7 +97,7 @@ export function AdminDrawer({ matchId, open, onClose }: AdminDrawerProps) {
             type="button"
             disabled={busy}
             onClick={() => void bowl(p.body)}
-            className="h-8 px-2.5 rounded-lg border font-mono font-semibold disabled:opacity-50 cursor-pointer hover:border-[var(--brand)]"
+            className="h-9 sm:h-8 min-w-[36px] sm:min-w-0 px-2.5 rounded-lg border font-mono font-semibold disabled:opacity-50 cursor-pointer hover:border-[var(--brand)]"
             style={{
               borderColor: 'var(--border-strong)',
               backgroundColor: 'var(--bg-card)',
@@ -118,7 +118,7 @@ export function AdminDrawer({ matchId, open, onClose }: AdminDrawerProps) {
             type="button"
             onClick={onClose}
             aria-label="Close admin controls"
-            className="h-7 w-7 rounded-md border flex items-center justify-center cursor-pointer"
+            className="h-8 w-8 sm:h-7 sm:w-7 rounded-md border flex items-center justify-center cursor-pointer"
             style={{ borderColor: 'var(--border-strong)', backgroundColor: 'var(--bg-card)', color: 'var(--text-secondary)' }}
           >
             <X className="w-3.5 h-3.5" />

@@ -58,7 +58,7 @@ export function MatchHighlightsStrip({
       <button
         type="button"
         onClick={onJumpToScorecard}
-        className="card p-3 text-left transition-colors hover:border-[var(--border-strong)] flex flex-col justify-between gap-2 cursor-pointer"
+        className="card p-3 text-left transition-colors hover:border-[var(--border-strong)] flex flex-col justify-between gap-2 cursor-pointer min-w-0"
       >
         <div
           className="flex items-center justify-between gap-2 text-[10px] font-semibold uppercase tracking-wider"
@@ -90,7 +90,7 @@ export function MatchHighlightsStrip({
       </button>
 
       {/* Card 2: Last 12 Balls */}
-      <div className="card p-3 flex flex-col justify-between gap-1.5">
+      <div className="card p-3 flex flex-col justify-between gap-1.5 min-w-0">
         <div
           className="flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider"
           style={{ color: 'var(--text-muted)' }}
@@ -171,7 +171,7 @@ export function MatchHighlightsStrip({
       <button
         type="button"
         onClick={onJumpToPredict}
-        className="lg:hidden card p-3 text-left transition-colors hover:border-[var(--brand)] flex flex-col justify-between gap-1.5 cursor-pointer"
+        className="lg:hidden card p-3 text-left transition-colors hover:border-[var(--brand)] flex flex-col justify-between gap-1.5 cursor-pointer min-w-0"
         style={
           predTarget
             ? { backgroundColor: 'var(--brand-soft)', borderColor: 'rgba(16, 185, 129, 0.35)' }

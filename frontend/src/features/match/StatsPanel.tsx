@@ -100,7 +100,7 @@ export function StatsPanel({ match, balls }: StatsPanelProps) {
   return (
     <div className="space-y-4">
       {/* Manhattan (Runs per Over) */}
-      <section className="card p-4">
+      <section className="card p-3 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
           <div>
             <h3 className="text-sm font-bold">Manhattan · Runs per Over</h3>
@@ -128,7 +128,7 @@ export function StatsPanel({ match, balls }: StatsPanelProps) {
             return (
               <g key={f}>
                 <line x1={padL} y1={y} x2={chartW - 14} y2={y} stroke="var(--border)" strokeWidth="1" />
-                <text x={padL - 6} y={y + 3} textAnchor="end" fontSize="9.5" fill="var(--text-muted)">
+                <text x={padL - 6} y={y + 3} textAnchor="end" fontSize="11" fill="var(--text-muted)">
                   {Math.round(maxBar * f)}
                 </text>
               </g>
@@ -164,7 +164,7 @@ export function StatsPanel({ match, balls }: StatsPanelProps) {
                   </>
                 )}
 
-                <text x={padL + i * slotW + slotW / 2} y={chartH - 7} textAnchor="middle" fontSize="10" fill="var(--text-muted)">
+                <text x={padL + i * slotW + slotW / 2} y={chartH - 6} textAnchor="middle" fontSize="11" fill="var(--text-muted)">
                   Ov {bar.over}
                 </text>
               </g>
@@ -174,13 +174,19 @@ export function StatsPanel({ match, balls }: StatsPanelProps) {
       </section>
 
       {/* Team Comparison Split Bars */}
-      <section className="card p-4 space-y-4">
-        <div className="flex items-center justify-between text-xs font-bold border-b pb-2" style={{ borderColor: 'var(--border)' }}>
-          <span style={{ color: color1 }}>{inn1.battingTeamName}</span>
-          <span className="uppercase tracking-wider text-[11px]" style={{ color: 'var(--text-muted)' }}>
+      <section className="card p-3 sm:p-4 space-y-4">
+        <div className="flex items-center justify-between gap-2 text-xs font-bold border-b pb-2" style={{ borderColor: 'var(--border)' }}>
+          <span className="truncate" style={{ color: color1 }}>
+            <span className="sm:hidden">{inn1.battingTeamId}</span>
+            <span className="hidden sm:inline">{inn1.battingTeamName}</span>
+          </span>
+          <span className="uppercase tracking-wider text-[10px] sm:text-[11px] whitespace-nowrap shrink-0" style={{ color: 'var(--text-muted)' }}>
             Innings Comparison
           </span>
-          <span style={{ color: color2 }}>{inn2 ? inn2.battingTeamName : inn1.bowlingTeamName}</span>
+          <span className="truncate text-right" style={{ color: color2 }}>
+            <span className="sm:hidden">{inn2 ? inn2.battingTeamId : inn1.bowlingTeamId}</span>
+            <span className="hidden sm:inline">{inn2 ? inn2.battingTeamName : inn1.bowlingTeamName}</span>
+          </span>
         </div>
 
         <SplitBar label="Total Runs" leftVal={inn1.runs} rightVal={inn2?.runs ?? 0} leftColor={color1} rightColor={color2} />

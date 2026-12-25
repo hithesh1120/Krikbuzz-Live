@@ -221,6 +221,29 @@ body {
   background-color: var(--text-muted);
 }
 
+.safe-bottom {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+.pb-mobile-nav {
+  padding-bottom: calc(4.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+@media (min-width: 1024px) {
+  .pb-mobile-nav {
+    padding-bottom: 0;
+  }
+}
+
+/* Prevent iOS Safari auto-zoom when tapping text inputs on narrow viewports */
+@media (max-width: 639px) {
+  input[type="text"],
+  input[type="email"],
+  input[type="password"] {
+    font-size: 16px;
+  }
+}
+
 @keyframes live-blink {
   0%, 100% { opacity: 1; }
   50% { opacity: 0.35; }

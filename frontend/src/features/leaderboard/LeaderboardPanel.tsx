@@ -34,6 +34,7 @@ export function LeaderboardPanel({ matchId }: LeaderboardPanelProps) {
           No scored predictions yet. Standings update after the first predicted over finishes.
         </p>
       ) : (
+        <div className="overflow-x-auto">
         <table className="w-full text-xs">
           <thead>
             <tr className="border-b text-left text-[11px] uppercase tracking-wider" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
@@ -49,7 +50,7 @@ export function LeaderboardPanel({ matchId }: LeaderboardPanelProps) {
               return (
                 <tr key={entry.userId} style={{ borderColor: 'var(--border)', backgroundColor: isMe ? 'var(--brand-soft)' : undefined }}>
                   <td className="py-2 pr-2 tnum font-bold">{entry.rank}</td>
-                  <td className="py-2 pr-2 font-medium truncate max-w-[140px]">
+                  <td className="py-2 pr-2 font-medium truncate max-w-[130px] sm:max-w-[160px]">
                     {entry.name}{isMe ? ' (you)' : ''}
                   </td>
                   <td className="py-2 px-1 text-right tnum" style={{ color: 'var(--text-muted)' }}>
@@ -63,6 +64,7 @@ export function LeaderboardPanel({ matchId }: LeaderboardPanelProps) {
             })}
           </tbody>
         </table>
+        </div>
       )}
     </div>
   );

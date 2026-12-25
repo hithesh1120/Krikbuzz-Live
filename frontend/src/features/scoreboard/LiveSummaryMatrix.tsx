@@ -25,7 +25,7 @@ export function LiveSummaryMatrix({ inn, balls, cycleNumber }: LiveSummaryMatrix
       >
         {/* Batters table */}
         <div className="overflow-x-auto">
-          <table className="w-full text-[13px]">
+          <table className="w-full text-[12px] sm:text-[13px]">
             <thead>
               <tr
                 className="text-left text-[10px] font-semibold uppercase tracking-wider"
@@ -35,12 +35,12 @@ export function LiveSummaryMatrix({ inn, balls, cycleNumber }: LiveSummaryMatrix
                   borderBottom: '1px solid var(--border)',
                 }}
               >
-                <th className="py-1.5 pl-4 pr-2">Batter</th>
-                <th className="py-1.5 px-2 text-right">R</th>
-                <th className="py-1.5 px-2 text-right">B</th>
-                <th className="py-1.5 px-2 text-right">4s</th>
-                <th className="py-1.5 px-2 text-right">6s</th>
-                <th className="py-1.5 pl-2 pr-4 text-right">SR</th>
+                <th className="py-1.5 pl-3 pr-1.5 sm:pl-4 sm:pr-2">Batter</th>
+                <th className="py-1.5 px-1.5 sm:px-2 text-right">R</th>
+                <th className="py-1.5 px-1.5 sm:px-2 text-right">B</th>
+                <th className="py-1.5 px-1.5 sm:px-2 text-right">4s</th>
+                <th className="py-1.5 px-1.5 sm:px-2 text-right">6s</th>
+                <th className="py-1.5 pl-1.5 pr-3 sm:pl-2 sm:pr-4 text-right">SR</th>
               </tr>
             </thead>
             <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
@@ -49,7 +49,7 @@ export function LiveSummaryMatrix({ inn, balls, cycleNumber }: LiveSummaryMatrix
                 const sr = b.balls > 0 ? ((b.runs / b.balls) * 100).toFixed(1) : '0.0';
                 return (
                   <tr key={b.playerId} style={{ borderColor: 'var(--border)' }}>
-                    <td className="py-2 pl-4 pr-2 font-medium whitespace-nowrap">
+                    <td className="py-2 pl-3 pr-1.5 sm:pl-4 sm:pr-2 font-medium whitespace-nowrap max-w-[120px] sm:max-w-none truncate" title={b.name}>
                       <span
                         style={{
                           color: isStriker ? 'var(--brand)' : 'var(--text-primary)',
@@ -60,19 +60,19 @@ export function LiveSummaryMatrix({ inn, balls, cycleNumber }: LiveSummaryMatrix
                         {isStriker ? '*' : ''}
                       </span>
                     </td>
-                    <td className="py-2 px-2 text-right font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>
+                    <td className="py-2 px-1.5 sm:px-2 text-right font-mono font-semibold" style={{ color: 'var(--text-primary)' }}>
                       {b.runs}
                     </td>
-                    <td className="py-2 px-2 text-right font-mono text-xs" style={{ color: 'var(--text-muted)' }}>
+                    <td className="py-2 px-1.5 sm:px-2 text-right font-mono text-[11px] sm:text-xs" style={{ color: 'var(--text-muted)' }}>
                       {b.balls}
                     </td>
-                    <td className="py-2 px-2 text-right font-mono text-xs" style={{ color: 'var(--text-muted)' }}>
+                    <td className="py-2 px-1.5 sm:px-2 text-right font-mono text-[11px] sm:text-xs" style={{ color: 'var(--text-muted)' }}>
                       {b.fours}
                     </td>
-                    <td className="py-2 px-2 text-right font-mono text-xs" style={{ color: 'var(--text-muted)' }}>
+                    <td className="py-2 px-1.5 sm:px-2 text-right font-mono text-[11px] sm:text-xs" style={{ color: 'var(--text-muted)' }}>
                       {b.sixes}
                     </td>
-                    <td className="py-2 pl-2 pr-4 text-right font-mono text-xs" style={{ color: 'var(--text-muted)' }}>
+                    <td className="py-2 pl-1.5 pr-3 sm:pl-2 sm:pr-4 text-right font-mono text-[11px] sm:text-xs" style={{ color: 'var(--text-muted)' }}>
                       {sr}
                     </td>
                   </tr>
@@ -84,7 +84,7 @@ export function LiveSummaryMatrix({ inn, balls, cycleNumber }: LiveSummaryMatrix
 
         {/* Bowlers table */}
         <div className="overflow-x-auto" style={{ borderColor: 'var(--border)' }}>
-          <table className="w-full text-[13px]">
+          <table className="w-full text-[12px] sm:text-[13px]">
             <thead>
               <tr
                 className="text-left text-[10px] font-semibold uppercase tracking-wider"
@@ -94,12 +94,12 @@ export function LiveSummaryMatrix({ inn, balls, cycleNumber }: LiveSummaryMatrix
                   borderBottom: '1px solid var(--border)',
                 }}
               >
-                <th className="py-1.5 pl-4 pr-2">Bowler</th>
-                <th className="py-1.5 px-2 text-right">O</th>
-                <th className="py-1.5 px-2 text-right">M</th>
-                <th className="py-1.5 px-2 text-right">R</th>
-                <th className="py-1.5 px-2 text-right">W</th>
-                <th className="py-1.5 pl-2 pr-4 text-right">ECO</th>
+                <th className="py-1.5 pl-3 pr-1.5 sm:pl-4 sm:pr-2">Bowler</th>
+                <th className="py-1.5 px-1.5 sm:px-2 text-right">O</th>
+                <th className="py-1.5 px-1.5 sm:px-2 text-right">M</th>
+                <th className="py-1.5 px-1.5 sm:px-2 text-right">R</th>
+                <th className="py-1.5 px-1.5 sm:px-2 text-right">W</th>
+                <th className="py-1.5 pl-1.5 pr-3 sm:pl-2 sm:pr-4 text-right">ECO</th>
               </tr>
             </thead>
             <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
@@ -107,7 +107,7 @@ export function LiveSummaryMatrix({ inn, balls, cycleNumber }: LiveSummaryMatrix
                 const isCurrent = bw.playerId === inn.bowlerId;
                 return (
                   <tr key={bw.playerId} style={{ borderColor: 'var(--border)' }}>
-                    <td className="py-2 pl-4 pr-2 font-medium whitespace-nowrap">
+                    <td className="py-2 pl-3 pr-1.5 sm:pl-4 sm:pr-2 font-medium whitespace-nowrap max-w-[120px] sm:max-w-none truncate" title={bw.name}>
                       <span
                         style={{
                           color: isCurrent ? 'var(--brand)' : 'var(--text-secondary)',
@@ -118,19 +118,19 @@ export function LiveSummaryMatrix({ inn, balls, cycleNumber }: LiveSummaryMatrix
                         {isCurrent ? '*' : ''}
                       </span>
                     </td>
-                    <td className="py-2 px-2 text-right font-mono text-xs" style={{ color: 'var(--text-muted)' }}>
+                    <td className="py-2 px-1.5 sm:px-2 text-right font-mono text-[11px] sm:text-xs" style={{ color: 'var(--text-muted)' }}>
                       {bw.overs}
                     </td>
-                    <td className="py-2 px-2 text-right font-mono text-xs" style={{ color: 'var(--text-muted)' }}>
+                    <td className="py-2 px-1.5 sm:px-2 text-right font-mono text-[11px] sm:text-xs" style={{ color: 'var(--text-muted)' }}>
                       {bw.maidens}
                     </td>
-                    <td className="py-2 px-2 text-right font-mono text-xs" style={{ color: 'var(--text-primary)' }}>
+                    <td className="py-2 px-1.5 sm:px-2 text-right font-mono text-[11px] sm:text-xs" style={{ color: 'var(--text-primary)' }}>
                       {bw.runsConceded}
                     </td>
-                    <td className="py-2 px-2 text-right font-mono font-semibold" style={{ color: bw.wickets > 0 ? 'var(--brand)' : 'var(--text-primary)' }}>
+                    <td className="py-2 px-1.5 sm:px-2 text-right font-mono font-semibold" style={{ color: bw.wickets > 0 ? 'var(--brand)' : 'var(--text-primary)' }}>
                       {bw.wickets}
                     </td>
-                    <td className="py-2 pl-2 pr-4 text-right font-mono text-xs" style={{ color: 'var(--text-muted)' }}>
+                    <td className="py-2 pl-1.5 pr-3 sm:pl-2 sm:pr-4 text-right font-mono text-[11px] sm:text-xs" style={{ color: 'var(--text-muted)' }}>
                       {bw.economy.toFixed(2)}
                     </td>
                   </tr>
@@ -143,7 +143,7 @@ export function LiveSummaryMatrix({ inn, balls, cycleNumber }: LiveSummaryMatrix
 
       {/* Footer strip: Partnership, Last Wkt, Extras & Recent Balls */}
       <div
-        className="px-4 py-2 space-y-1.5 border-t text-xs"
+        className="px-3 sm:px-4 py-2 space-y-1.5 border-t text-xs"
         style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)' }}
       >
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1">

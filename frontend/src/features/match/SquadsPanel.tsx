@@ -28,27 +28,27 @@ export function SquadsPanel({ match }: SquadsPanelProps) {
       ].map((team) => (
         <section key={team.id} className="card overflow-hidden">
           <div
-            className="px-4 py-3 border-b flex items-center gap-2.5"
+            className="px-3 sm:px-4 py-3 border-b flex items-center gap-2.5"
             style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)' }}
           >
             <TeamBadge teamId={team.id} size={26} />
-            <h3 className="text-sm font-bold">{team.name}</h3>
+            <h3 className="text-sm font-bold truncate">{team.name}</h3>
           </div>
           <ul className="divide-y" style={{ borderColor: 'var(--border)' }}>
             {team.players.map((p) => (
               <li
                 key={p.id}
-                className="px-4 py-2.5 flex items-center justify-between gap-2 text-[13px]"
+                className="px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 text-[13px]"
                 style={{ borderColor: 'var(--border)' }}
               >
-                <div>
+                <div className="min-w-0 truncate">
                   <span className="font-medium">
                     {p.displayName}
                     {p.isCaptain ? ' (c)' : ''}
                     {p.role === 'wicket_keeper' ? ' (wk)' : ''}
                   </span>
                 </div>
-                <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                <span className="text-xs shrink-0" style={{ color: 'var(--text-muted)' }}>
                   {ROLE_LABEL[p.role]}
                 </span>
               </li>

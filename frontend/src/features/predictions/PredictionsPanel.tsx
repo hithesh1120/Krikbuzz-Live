@@ -127,7 +127,7 @@ export function PredictionsPanel({
 
       {/* Prediction Picker */}
       <div>
-        <div className="flex items-baseline justify-between gap-2 mb-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-2 mb-1">
           <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
             Predict next over
           </h3>
@@ -240,7 +240,7 @@ export function PredictionsPanel({
                 type="button"
                 disabled={!selected || submit.isPending}
                 onClick={() => selected && submit.mutate(selected)}
-                className="btn-brand w-full min-h-[40px] rounded-lg text-xs font-bold disabled:opacity-45 cursor-pointer"
+                className="btn-brand w-full min-h-[44px] lg:min-h-[40px] rounded-lg text-xs font-bold disabled:opacity-45 cursor-pointer"
               >
                 {submit.isPending
                   ? 'Locking pick…'

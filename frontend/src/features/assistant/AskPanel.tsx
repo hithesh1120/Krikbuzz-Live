@@ -184,7 +184,7 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
   };
 
   return (
-    <div className="flex flex-col h-full min-h-[280px] lg:min-h-0">
+    <div className="flex flex-col h-full min-h-[340px] max-h-[65dvh] lg:min-h-0 lg:max-h-none">
       {/* Header + Speak Answer toggle */}
       <div className="flex items-start justify-between gap-2 pb-2.5 border-b shrink-0" style={{ borderColor: 'var(--border)' }}>
         <div>
@@ -208,7 +208,7 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
             aria-pressed={speakEnabled}
             aria-label={speakEnabled ? 'Mute spoken answers' : 'Speak answers aloud'}
             title={speakEnabled ? 'Speak answers: ON' : 'Speak answers: OFF'}
-            className="h-8 px-2 rounded-lg border inline-flex items-center gap-1 text-[11px] font-semibold shrink-0 cursor-pointer"
+            className="h-9 w-9 sm:w-auto sm:h-8 sm:px-2 rounded-lg border inline-flex items-center justify-center gap-1 text-[11px] font-semibold shrink-0 cursor-pointer"
             style={
               speakEnabled
                 ? { backgroundColor: 'var(--brand-soft)', borderColor: 'var(--brand)', color: 'var(--brand)' }
@@ -290,7 +290,7 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
       {/* Pinned bottom chips + Voice Mic + Input */}
       <div className="pt-2.5 border-t space-y-2 shrink-0" style={{ borderColor: 'var(--border)' }}>
         {entries.length > 0 && (
-          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:overflow-x-auto sm:no-scrollbar">
             {PRESETS.slice(0, 3).map((p) => (
               <button
                 key={p.label}
@@ -341,8 +341,8 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
             maxLength={300}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask about the match…"
-            className="flex-1 min-w-0 min-h-[40px] rounded-lg border px-3 text-[13px]"
+            placeholder="Ask the match…"
+            className="flex-1 min-w-0 min-h-[44px] lg:min-h-[40px] rounded-lg border px-3 text-[13px]"
             style={{
               backgroundColor: 'var(--bg-muted)',
               borderColor: 'var(--border)',
@@ -355,7 +355,7 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
             disabled={!hasSpeechApi}
             aria-label={listening ? 'Stop voice input' : 'Ask by voice'}
             title={hasSpeechApi ? (listening ? 'Stop recording' : 'Ask by voice') : 'Voice input unsupported in this browser'}
-            className={`min-w-[40px] min-h-[40px] rounded-lg border flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 ${listening ? 'live-dot' : ''}`}
+            className={`min-w-[44px] min-h-[44px] lg:min-w-[40px] lg:min-h-[40px] rounded-lg border flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 ${listening ? 'live-dot' : ''}`}
             style={
               listening
                 ? { backgroundColor: 'var(--danger)', borderColor: 'var(--danger)', color: '#ffffff' }
@@ -368,7 +368,7 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
             type="submit"
             disabled={loading || !question.trim()}
             aria-label="Ask question"
-            className="btn-brand min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center disabled:opacity-45 shrink-0 cursor-pointer"
+            className="btn-brand min-w-[44px] min-h-[44px] lg:min-w-[40px] lg:min-h-[40px] rounded-lg flex items-center justify-center disabled:opacity-45 shrink-0 cursor-pointer"
           >
             <Send className="w-4 h-4" aria-hidden="true" />
           </button>

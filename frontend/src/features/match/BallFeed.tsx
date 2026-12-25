@@ -83,7 +83,7 @@ export function InningsSummaryBanner({ summary }: { summary: InningsSummaryRecor
         type="button"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="w-full px-4 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--bg-hover)] transition-colors"
+        className="w-full px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 text-left cursor-pointer hover:bg-[var(--bg-hover)] transition-colors"
       >
         <div className="flex items-center gap-2 min-w-0">
           <Sparkles className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--brand)' }} aria-hidden="true" />
@@ -105,7 +105,7 @@ export function InningsSummaryBanner({ summary }: { summary: InningsSummaryRecor
       </button>
 
       {open && (
-        <div className="px-4 pb-3 pt-1 border-t space-y-2" style={{ borderColor: 'var(--border)' }}>
+        <div className="px-3 sm:px-4 pb-3 pt-1 border-t space-y-2" style={{ borderColor: 'var(--border)' }}>
           <p className="text-[13px] font-medium leading-snug" style={{ color: 'var(--text-primary)' }}>
             {summary.summaryText}
           </p>
@@ -158,14 +158,14 @@ export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
       <div className="card overflow-hidden">
         {/* Header + Quick filters + Honest Commentary Source Badge */}
         <div
-          className="px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b"
+          className="px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b"
           style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)' }}
         >
-          <div className="flex items-center gap-3 flex-wrap">
+          <div className="flex items-center gap-2 sm:gap-3 flex-wrap">
             <h2 className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
               Commentary
             </h2>
-            <div className="inline-flex items-center gap-1" role="group" aria-label="Filter commentary">
+            <div className="inline-flex flex-wrap items-center gap-1" role="group" aria-label="Filter commentary">
               {FILTERS.map((f) => {
                 const active = filter === f.id;
                 return (
@@ -174,7 +174,7 @@ export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
                     type="button"
                     aria-pressed={active}
                     onClick={() => setFilter(f.id)}
-                    className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer"
+                    className="min-h-[30px] sm:min-h-0 px-2.5 py-1 sm:py-0.5 rounded-full text-[11px] font-semibold transition-colors cursor-pointer"
                     style={
                       active
                         ? { backgroundColor: 'var(--brand-btn-bg, var(--brand))', color: 'var(--brand-text)' }
@@ -237,7 +237,7 @@ export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
                     type="button"
                     aria-expanded={isExpanded}
                     onClick={() => toggleOver(group.key, defaultExpanded)}
-                    className="w-full px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b text-xs text-left cursor-pointer hover:bg-[var(--bg-hover)] transition-colors"
+                    className="w-full px-3 sm:px-4 py-2 flex flex-wrap items-center justify-between gap-2 border-b text-xs text-left cursor-pointer hover:bg-[var(--bg-hover)] transition-colors"
                     style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)' }}
                   >
                     <div className="flex items-center gap-2.5 flex-wrap">
@@ -283,16 +283,16 @@ export function BallFeed({ balls, summaries, cycleNumber }: BallFeedProps) {
                         return (
                           <li
                             key={ball.seq}
-                            className={`px-4 py-2.5 flex items-start gap-3 transition-colors border-l-2 ${isLatest ? 'ball-slide-in' : ''}`}
+                            className={`px-3 sm:px-4 py-2.5 flex items-start gap-2.5 sm:gap-3 transition-colors border-l-2 ${isLatest ? 'ball-slide-in' : ''}`}
                             style={{
                               borderBottomColor: 'var(--border)',
                               borderLeftColor: accentStripe,
                               backgroundColor: ball.isWicket ? 'var(--danger-soft)' : undefined,
                             }}
                           >
-                            <div className="flex items-center gap-2 shrink-0 pt-0.5 w-[72px]">
+                            <div className="flex items-center gap-1.5 sm:gap-2 shrink-0 pt-0.5 min-w-[60px] sm:w-[72px]">
                               <span
-                                className="font-mono text-xs font-medium w-7 text-right"
+                                className="font-mono text-[11px] sm:text-xs font-medium w-6 sm:w-7 text-right"
                                 style={{ color: 'var(--text-muted)' }}
                               >
                                 {ball.overNumber - 1}.{ball.ballInOver}

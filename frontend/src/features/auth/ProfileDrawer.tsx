@@ -41,13 +41,13 @@ export function ProfileDrawer({ open, matchId, onClose }: ProfileDrawerProps) {
       }}
     >
       <div
-        className="w-full max-w-sm h-full overflow-y-auto flex flex-col border-l"
+        className="w-full max-w-sm h-dvh overflow-y-auto flex flex-col border-l"
         style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
       >
-        <div className="px-5 py-4 border-b flex items-center justify-between gap-2" style={{ borderColor: 'var(--border)' }}>
-          <div>
-            <h2 id="profile-drawer-title" className="text-base font-bold">{user.name}</h2>
-            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+        <div className="px-4 sm:px-5 py-4 border-b flex items-center justify-between gap-2" style={{ borderColor: 'var(--border)' }}>
+          <div className="min-w-0">
+            <h2 id="profile-drawer-title" className="text-base font-bold truncate">{user.name}</h2>
+            <p className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
               {user.email} · {user.role}
             </p>
           </div>
@@ -55,14 +55,14 @@ export function ProfileDrawer({ open, matchId, onClose }: ProfileDrawerProps) {
             type="button"
             onClick={onClose}
             aria-label="Close profile"
-            className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg border"
+            className="min-w-[40px] min-h-[40px] sm:min-w-[38px] sm:min-h-[38px] shrink-0 flex items-center justify-center rounded-lg border cursor-pointer"
             style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="p-5 space-y-5 flex-1">
+        <div className="p-4 sm:p-5 space-y-5 flex-1">
           <div className="grid grid-cols-3 rounded-lg border divide-x" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-muted)' }}>
             <div className="p-3 text-center">
               <div className="tnum text-lg font-bold">{stats ? `#${stats.rank}` : '—'}</div>
@@ -87,35 +87,37 @@ export function ProfileDrawer({ open, matchId, onClose }: ProfileDrawerProps) {
             ) : history.length === 0 ? (
               <p className="py-3 text-xs" style={{ color: 'var(--text-muted)' }}>No predictions submitted yet.</p>
             ) : (
-              <table className="w-full text-xs">
+              <div className="overflow-x-auto">
+              <table className="w-full text-[11px] sm:text-xs">
                 <thead>
                   <tr className="border-b text-left" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
-                    <th className="py-2 font-medium">Over</th>
-                    <th className="py-2 font-medium">Pick</th>
-                    <th className="py-2 font-medium text-right">Runs</th>
-                    <th className="py-2 font-medium text-right">Pts</th>
+                    <th className="py-2 pr-2 font-medium">Over</th>
+                    <th className="py-2 px-1 font-medium">Pick</th>
+                    <th className="py-2 px-1 font-medium text-right">Runs</th>
+                    <th className="py-2 pl-2 font-medium text-right">Pts</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
                   {history.slice(0, 15).map((p) => (
                     <tr key={p.id} style={{ borderColor: 'var(--border)' }}>
-                      <td className="py-2 tnum">M{p.cycleNumber} · I{p.innings}.{p.overNumber}</td>
-                      <td className="py-2 tnum">{p.bucket}</td>
-                      <td className="py-2 tnum text-right" style={{ color: 'var(--text-muted)' }}>
+                      <td className="py-2 pr-2 tnum whitespace-nowrap">M{p.cycleNumber} · I{p.innings}.{p.overNumber}</td>
+                      <td className="py-2 px-1 tnum whitespace-nowrap">{p.bucket}</td>
+                      <td className="py-2 px-1 tnum text-right" style={{ color: 'var(--text-muted)' }}>
                         {p.status === 'pending' ? 'Open' : p.status === 'void' ? 'Void' : p.actualRuns}
                       </td>
-                      <td className="py-2 tnum font-bold text-right">
+                      <td className="py-2 pl-2 tnum font-bold text-right">
                         {p.status === 'pending' ? '—' : p.pointsAwarded}
                       </td>
                     </tr>
                   ))}
                 </tbody>
               </table>
+              </div>
             )}
           </div>
         </div>
 
-        <div className="p-4 border-t" style={{ borderColor: 'var(--border)' }}>
+        <div className="p-4 border-t safe-bottom" style={{ borderColor: 'var(--border)' }}>
           <button
             type="button"
             onClick={() => void logout().then(onClose)}

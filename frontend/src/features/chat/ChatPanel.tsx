@@ -142,8 +142,8 @@ export function ChatPanel({
   };
 
   return (
-    <div className="flex flex-col h-full min-h-[280px] lg:min-h-0">
-      <div className="flex items-center justify-between gap-2 pb-2.5 border-b shrink-0" style={{ borderColor: 'var(--border)' }}>
+    <div className="flex flex-col h-full min-h-[340px] max-h-[65dvh] lg:min-h-0 lg:max-h-none">
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b shrink-0" style={{ borderColor: 'var(--border)' }}>
         <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
           Live Chat
         </h3>
@@ -221,7 +221,7 @@ export function ChatPanel({
                       onClick={() => void handleDelete(msg.id)}
                       aria-label={`Delete message from ${msg.userName}`}
                       title="Delete message (Admin)"
-                      className="h-5 w-5 rounded flex items-center justify-center cursor-pointer opacity-70 hover:opacity-100 disabled:opacity-40 transition-opacity"
+                      className="h-7 w-7 lg:h-5 lg:w-5 rounded flex items-center justify-center cursor-pointer opacity-70 hover:opacity-100 disabled:opacity-40 transition-opacity"
                       style={{ color: 'var(--danger)' }}
                     >
                       <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -264,7 +264,7 @@ export function ChatPanel({
           <button
             type="button"
             onClick={() => onRequireAuth('Sign in to join the live fan chat')}
-            className="btn-brand w-full min-h-[40px] rounded-lg text-xs font-bold cursor-pointer"
+            className="btn-brand w-full min-h-[44px] lg:min-h-[40px] rounded-lg text-xs font-bold cursor-pointer"
           >
             Sign in to chat
           </button>
@@ -284,7 +284,7 @@ export function ChatPanel({
                   if (error) setError(null);
                 }}
                 placeholder={cooldown > 0 ? `Cooldown ${cooldown}s…` : 'Write a message…'}
-                className="flex-1 min-w-0 min-h-[40px] rounded-lg border px-3 text-[13px]"
+                className="flex-1 min-w-0 min-h-[44px] lg:min-h-[40px] rounded-lg border px-3 text-[13px]"
                 style={{
                   backgroundColor: 'var(--bg-muted)',
                   borderColor: 'var(--border)',
@@ -295,7 +295,7 @@ export function ChatPanel({
                 type="submit"
                 disabled={sending || cooldown > 0 || !text.trim()}
                 aria-label="Send message"
-                className="btn-brand min-w-[40px] min-h-[40px] rounded-lg flex items-center justify-center disabled:opacity-45 cursor-pointer"
+                className="btn-brand min-w-[44px] min-h-[44px] lg:min-w-[40px] lg:min-h-[40px] rounded-lg flex items-center justify-center disabled:opacity-45 cursor-pointer"
               >
                 <Send className="w-4 h-4" aria-hidden="true" />
               </button>

@@ -24,7 +24,7 @@ function InningsTable({
       {/* Batting */}
       <div className="card overflow-hidden">
         <div
-          className="px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b"
+          className="px-3 sm:px-4 py-3 flex flex-wrap items-center justify-between gap-2 border-b"
           style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)' }}
         >
           <h3 className="text-sm font-bold">{inn.battingTeamName} Innings</h3>
@@ -37,18 +37,18 @@ function InningsTable({
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-[13px]">
+          <table className="w-full text-[12px] sm:text-[13px]">
             <thead>
               <tr
-                className="text-left text-[11px] font-semibold uppercase tracking-wider border-b"
+                className="text-left text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider border-b"
                 style={{ color: 'var(--text-muted)', borderColor: 'var(--border)' }}
               >
-                <th className="py-2 pl-4 pr-3">Batter</th>
-                <th className="py-2 px-2 text-right">R</th>
-                <th className="py-2 px-2 text-right">B</th>
-                <th className="py-2 px-2 text-right">4s</th>
-                <th className="py-2 px-2 text-right">6s</th>
-                <th className="py-2 pl-2 pr-4 text-right">SR</th>
+                <th className="py-2 pl-3 pr-2 sm:pl-4 sm:pr-3">Batter</th>
+                <th className="py-2 px-1.5 sm:px-2 text-right">R</th>
+                <th className="py-2 px-1.5 sm:px-2 text-right">B</th>
+                <th className="py-2 px-1.5 sm:px-2 text-right">4s</th>
+                <th className="py-2 px-1.5 sm:px-2 text-right">6s</th>
+                <th className="py-2 pl-1.5 pr-3 sm:pl-2 sm:pr-4 text-right">SR</th>
               </tr>
             </thead>
             <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
@@ -57,19 +57,19 @@ function InningsTable({
                 const active = !b.isOut && (b.playerId === inn.strikerId || b.playerId === inn.nonStrikerId);
                 return (
                   <tr key={b.playerId} style={{ borderColor: 'var(--border)' }}>
-                    <td className="py-2.5 pl-4 pr-3">
+                    <td className="py-2.5 pl-3 pr-2 sm:pl-4 sm:pr-3">
                       <span className="font-semibold" style={{ color: active ? 'var(--brand)' : 'var(--text-primary)' }}>
                         {b.name}{active ? '*' : ''}
                       </span>
-                      <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                      <div className="text-[11px] sm:text-xs" style={{ color: 'var(--text-muted)' }}>
                         {b.isOut ? (b.dismissalText ?? 'out') : 'not out'}
                       </div>
                     </td>
-                    <td className="py-2.5 px-2 text-right tnum font-bold">{b.runs}</td>
-                    <td className="py-2.5 px-2 text-right tnum" style={{ color: 'var(--text-muted)' }}>{b.balls}</td>
-                    <td className="py-2.5 px-2 text-right tnum" style={{ color: 'var(--text-muted)' }}>{b.fours}</td>
-                    <td className="py-2.5 px-2 text-right tnum" style={{ color: 'var(--text-muted)' }}>{b.sixes}</td>
-                    <td className="py-2.5 pl-2 pr-4 text-right tnum" style={{ color: 'var(--text-muted)' }}>{sr}</td>
+                    <td className="py-2.5 px-1.5 sm:px-2 text-right tnum font-bold">{b.runs}</td>
+                    <td className="py-2.5 px-1.5 sm:px-2 text-right tnum" style={{ color: 'var(--text-muted)' }}>{b.balls}</td>
+                    <td className="py-2.5 px-1.5 sm:px-2 text-right tnum" style={{ color: 'var(--text-muted)' }}>{b.fours}</td>
+                    <td className="py-2.5 px-1.5 sm:px-2 text-right tnum" style={{ color: 'var(--text-muted)' }}>{b.sixes}</td>
+                    <td className="py-2.5 pl-1.5 pr-3 sm:pl-2 sm:pr-4 text-right tnum" style={{ color: 'var(--text-muted)' }}>{sr}</td>
                   </tr>
                 );
               })}
@@ -78,7 +78,7 @@ function InningsTable({
         </div>
 
         <div
-          className="px-4 py-2.5 border-t text-xs flex flex-wrap items-center justify-between gap-2"
+          className="px-3 sm:px-4 py-2.5 border-t text-xs flex flex-wrap items-center justify-between gap-2"
           style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-muted)' }}
         >
           <span>
@@ -93,7 +93,7 @@ function InningsTable({
         </div>
 
         {didNotBat.length > 0 && (
-          <div className="px-4 py-2.5 border-t text-xs" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
+          <div className="px-3 sm:px-4 py-2.5 border-t text-xs" style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}>
             <strong style={{ color: 'var(--text-secondary)' }}>Did not bat: </strong>
             {didNotBat.map((p) => p.displayName).join(', ')}
           </div>
@@ -103,37 +103,37 @@ function InningsTable({
       {/* Bowling */}
       <div className="card overflow-hidden">
         <div
-          className="px-4 py-2.5 border-b text-xs font-bold uppercase tracking-wider"
+          className="px-3 sm:px-4 py-2.5 border-b text-xs font-bold uppercase tracking-wider"
           style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
         >
           Bowling · {inn.bowlingTeamName}
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-[13px]">
+          <table className="w-full text-[12px] sm:text-[13px]">
             <thead>
               <tr
-                className="text-left text-[11px] font-semibold uppercase tracking-wider border-b"
+                className="text-left text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider border-b"
                 style={{ color: 'var(--text-muted)', borderColor: 'var(--border)' }}
               >
-                <th className="py-2 pl-4 pr-3">Bowler</th>
-                <th className="py-2 px-2 text-right">O</th>
-                <th className="py-2 px-2 text-right">M</th>
-                <th className="py-2 px-2 text-right">R</th>
-                <th className="py-2 px-2 text-right">W</th>
-                <th className="py-2 pl-2 pr-4 text-right">ECO</th>
+                <th className="py-2 pl-3 pr-2 sm:pl-4 sm:pr-3">Bowler</th>
+                <th className="py-2 px-1.5 sm:px-2 text-right">O</th>
+                <th className="py-2 px-1.5 sm:px-2 text-right">M</th>
+                <th className="py-2 px-1.5 sm:px-2 text-right">R</th>
+                <th className="py-2 px-1.5 sm:px-2 text-right">W</th>
+                <th className="py-2 pl-1.5 pr-3 sm:pl-2 sm:pr-4 text-right">ECO</th>
               </tr>
             </thead>
             <tbody className="divide-y" style={{ borderColor: 'var(--border)' }}>
               {bowlers.map((bw) => (
                 <tr key={bw.playerId} style={{ borderColor: 'var(--border)' }}>
-                  <td className="py-2.5 pl-4 pr-3 font-medium">{bw.name}</td>
-                  <td className="py-2.5 px-2 text-right tnum" style={{ color: 'var(--text-muted)' }}>{bw.overs}</td>
-                  <td className="py-2.5 px-2 text-right tnum" style={{ color: 'var(--text-muted)' }}>{bw.maidens}</td>
-                  <td className="py-2.5 px-2 text-right tnum">{bw.runsConceded}</td>
-                  <td className="py-2.5 px-2 text-right tnum font-bold" style={{ color: bw.wickets > 0 ? 'var(--brand)' : 'var(--text-primary)' }}>
+                  <td className="py-2.5 pl-3 pr-2 sm:pl-4 sm:pr-3 font-medium">{bw.name}</td>
+                  <td className="py-2.5 px-1.5 sm:px-2 text-right tnum" style={{ color: 'var(--text-muted)' }}>{bw.overs}</td>
+                  <td className="py-2.5 px-1.5 sm:px-2 text-right tnum" style={{ color: 'var(--text-muted)' }}>{bw.maidens}</td>
+                  <td className="py-2.5 px-1.5 sm:px-2 text-right tnum">{bw.runsConceded}</td>
+                  <td className="py-2.5 px-1.5 sm:px-2 text-right tnum font-bold" style={{ color: bw.wickets > 0 ? 'var(--brand)' : 'var(--text-primary)' }}>
                     {bw.wickets}
                   </td>
-                  <td className="py-2.5 pl-2 pr-4 text-right tnum" style={{ color: 'var(--text-muted)' }}>{bw.economy.toFixed(2)}</td>
+                  <td className="py-2.5 pl-1.5 pr-3 sm:pl-2 sm:pr-4 text-right tnum" style={{ color: 'var(--text-muted)' }}>{bw.economy.toFixed(2)}</td>
                 </tr>
               ))}
             </tbody>
@@ -143,7 +143,7 @@ function InningsTable({
 
       {/* Fall of Wickets */}
       {inn.fallOfWickets.length > 0 && (
-        <div className="card p-4">
+        <div className="card p-3 sm:p-4">
           <h4 className="text-xs font-bold uppercase tracking-wider mb-2" style={{ color: 'var(--text-secondary)' }}>
             Fall of Wickets
           </h4>
@@ -174,11 +174,11 @@ export function ScorecardPanel({ match, summaries = [] }: ScorecardPanelProps) {
     <div className="space-y-4">
       {activeSummary && <InningsSummaryBanner summary={activeSummary} />}
       {hasInnings2 && (
-        <div className="inline-flex p-1 rounded-lg border" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
+        <div className="flex sm:inline-flex w-full sm:w-auto p-1 rounded-lg border" style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}>
           <button
             type="button"
             onClick={() => setSelected(1)}
-            className="px-3.5 py-2 rounded-md text-xs font-semibold transition-colors"
+            className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 px-2.5 sm:px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer"
             style={
               activeInnings === 1
                 ? { backgroundColor: 'var(--brand)', color: 'var(--brand-text)' }
@@ -190,7 +190,7 @@ export function ScorecardPanel({ match, summaries = [] }: ScorecardPanelProps) {
           <button
             type="button"
             onClick={() => setSelected(2)}
-            className="px-3.5 py-2 rounded-md text-xs font-semibold transition-colors"
+            className="flex-1 sm:flex-initial min-h-[40px] sm:min-h-0 px-2.5 sm:px-3.5 py-2 rounded-md text-xs font-semibold transition-colors cursor-pointer"
             style={
               activeInnings === 2
                 ? { backgroundColor: 'var(--brand)', color: 'var(--brand-text)' }

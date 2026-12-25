@@ -40,7 +40,7 @@ export function AuthModal({ open, contextMessage, onClose }: AuthModalProps) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
       style={{ backgroundColor: 'rgba(0,0,0,0.5)' }}
       role="dialog"
       aria-modal="true"
@@ -49,16 +49,16 @@ export function AuthModal({ open, contextMessage, onClose }: AuthModalProps) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="card w-full max-w-sm p-5">
+      <div className="card w-full max-w-sm max-h-[calc(100dvh-1.5rem)] overflow-y-auto p-4 sm:p-5 my-auto">
         <div className="flex items-center justify-between gap-2 mb-4">
-          <h2 id="auth-modal-title" className="text-lg font-bold">
+          <h2 id="auth-modal-title" className="text-base sm:text-lg font-bold">
             {mode === 'login' ? 'Sign in to Krikbuzz Live' : 'Create a fan account'}
           </h2>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close"
-            className="min-w-[38px] min-h-[38px] flex items-center justify-center rounded-lg border"
+            className="min-w-[40px] min-h-[40px] sm:min-w-[38px] sm:min-h-[38px] shrink-0 flex items-center justify-center rounded-lg border cursor-pointer"
             style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
           >
             <X className="w-4 h-4" />
