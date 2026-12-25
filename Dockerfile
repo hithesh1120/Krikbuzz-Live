@@ -7,7 +7,9 @@ COPY shared/package.json ./shared/
 COPY backend/package.json ./backend/
 COPY frontend/package.json ./frontend/
 
-RUN npm ci
+# Use npm install instead of npm ci to avoid npm/cli#4828 cross-platform
+# optional native binding mismatches (rolldown/lightningcss/esbuild) from Windows lockfiles
+RUN npm install --no-audit --no-fund
 
 COPY shared ./shared
 COPY backend ./backend
@@ -28,7 +30,7 @@ COPY shared/package.json ./shared/
 COPY backend/package.json ./backend/
 COPY frontend/package.json ./frontend/
 
-RUN npm ci --omit=dev && npm cache clean --force
+RUN npm install --omit=dev --no-audit --no-fund && npm cache clean --force
 
 COPY --from=builder /app/shared/dist ./shared/dist
 COPY --from=builder /app/backend/dist ./backend/dist
