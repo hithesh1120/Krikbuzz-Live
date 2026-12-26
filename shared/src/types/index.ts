@@ -43,3 +43,4 @@ export interface ApiErrorResponse {
 }
 
 export * from './match.js';
+export * from './fixture.js';

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Pause, Play, Shield, X } from 'lucide-react';
+import { CalendarDays, Pause, Play, Shield, X } from 'lucide-react';
 import { api, ApiError } from '../../lib/api';
 
 interface AdminDrawerProps {
   matchId: string;
   open: boolean;
   onClose: () => void;
+  onOpenMatches?: () => void;
 }
 
 const PRESETS: Array<{ label: string; body?: Record<string, unknown> }> = [
@@ -19,7 +20,7 @@ const PRESETS: Array<{ label: string; body?: Record<string, unknown> }> = [
   { label: 'W', body: { runsOffBat: 0, extraType: null, isWicket: true, wicketType: 'bowled' } },
 ];
 
-export function AdminDrawer({ matchId, open, onClose }: AdminDrawerProps) {
+export function AdminDrawer({ matchId, open, onClose, onOpenMatches }: AdminDrawerProps) {
   const [status, setStatus] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [paused, setPaused] = useState(false);
@@ -107,6 +108,25 @@ export function AdminDrawer({ matchId, open, onClose }: AdminDrawerProps) {
             {p.label}
           </button>
         ))}
+
+        {onOpenMatches && (
+          <button
+            type="button"
+            onClick={() => {
+              onOpenMatches();
+              onClose();
+            }}
+            className="h-9 sm:h-8 px-2.5 rounded-lg border inline-flex items-center gap-1.5 font-semibold cursor-pointer"
+            style={{
+              borderColor: 'var(--border-strong)',
+              backgroundColor: 'var(--bg-card)',
+              color: 'var(--brand)',
+            }}
+          >
+            <CalendarDays className="w-3.5 h-3.5" aria-hidden="true" />
+            Manage Matches
+          </button>
+        )}
 
         <div className="ml-auto flex items-center gap-2">
           {status && (

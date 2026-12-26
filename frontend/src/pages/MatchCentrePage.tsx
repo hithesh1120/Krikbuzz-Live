@@ -24,6 +24,7 @@ import { AuthModal } from '../features/auth/AuthModal';
 import { ProfileDrawer } from '../features/auth/ProfileDrawer';
 import { AskPanel } from '../features/assistant/AskPanel';
 import { ChatPanel } from '../features/chat/ChatPanel';
+import { MatchesHubPanel } from '../features/fixtures/MatchesHubPanel';
 import { LeaderboardPanel } from '../features/leaderboard/LeaderboardPanel';
 import { AdminDrawer } from '../features/match/AdminDrawer';
 import { BallFeed } from '../features/match/BallFeed';
@@ -40,9 +41,9 @@ import { useMatchSocket, type WsAnyEvent, type WsBallEvent } from '../hooks/useM
 import { usePwaAndPush } from '../hooks/usePwaAndPush';
 import { api, type ChatMessageItem } from '../lib/api';
 
-type MainTab = 'live' | 'scorecard' | 'overs' | 'stats' | 'squads';
+type MainTab = 'live' | 'scorecard' | 'overs' | 'stats' | 'squads' | 'matches';
 type RailTab = 'predict' | 'ranks' | 'chat' | 'ask';
-type MobileTab = 'live' | 'scorecard' | 'overs' | 'stats' | 'squads' | 'predict' | 'ranks' | 'chat' | 'ask';
+type MobileTab = 'live' | 'scorecard' | 'overs' | 'stats' | 'squads' | 'matches' | 'predict' | 'ranks' | 'chat' | 'ask';
 
 const MATCH_ID = 'demo';
 
@@ -206,6 +207,7 @@ export function MatchCentrePage() {
 
   const mainTabs: Array<{ id: MainTab; label: string }> = [
     { id: 'live', label: 'Live' },
+    { id: 'matches', label: 'Matches' },
     { id: 'scorecard', label: 'Scorecard' },
     { id: 'overs', label: 'Overs' },
     { id: 'stats', label: 'Stats' },
@@ -214,6 +216,7 @@ export function MatchCentrePage() {
 
   const mobileTabs: Array<{ id: MobileTab; label: string }> = [
     { id: 'live', label: 'Live' },
+    { id: 'matches', label: 'Matches' },
     { id: 'scorecard', label: 'Scorecard' },
     { id: 'predict', label: 'Predict' },
     { id: 'ranks', label: 'Ranks' },
@@ -527,6 +530,11 @@ export function MatchCentrePage() {
               matchId={MATCH_ID}
               open={adminOpen}
               onClose={() => setAdminOpen(false)}
+              onOpenMatches={() => {
+                setMainTab('matches');
+                setMobileTab('matches');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
             />
           )}
 
@@ -573,6 +581,16 @@ export function MatchCentrePage() {
                   </div>
                 )}
                 {mainTab === 'squads' && <SquadsPanel match={liveSnapshot} />}
+                {mainTab === 'matches' && (
+                  <MatchesHubPanel
+                    liveMatch={liveSnapshot}
+                    onWatchLive={() => {
+                      setMainTab('live');
+                      setMobileTab('live');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                  />
+                )}
               </div>
 
               {/* Sticky Right Interactive Match Panel */}
@@ -697,6 +715,12 @@ export function MatchCentrePage() {
                 </div>
               )}
               {mobileTab === 'squads' && <SquadsPanel match={liveSnapshot} />}
+              {mobileTab === 'matches' && (
+                <MatchesHubPanel
+                  liveMatch={liveSnapshot}
+                  onWatchLive={() => selectMobileTab('live')}
+                />
+              )}
               {mobileTab === 'predict' && (
                 <div className="card p-4">
                   <PredictionsPanel

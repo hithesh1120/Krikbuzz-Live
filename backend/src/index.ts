@@ -5,6 +5,7 @@ import { seedAdminIfConfigured } from './auth/service.js';
 import { parseEnv } from './config/env.js';
 import { createDbPool, checkDatabaseHealth } from './database/pool.js';
 import { runMigrations } from './database/migrate.js';
+import { ensureDefaultFixturesSeeded } from './fixtures/repository.js';
 import { ensureDemoMatchSeeded } from './matches/repository.js';
 import { scoreCompletedOver, voidUncompletedPredictionsForInnings } from './predictions/service.js';
 import { createLocalBus, createRedisBus } from './realtime/redis.js';
@@ -23,6 +24,7 @@ async function main(): Promise<void> {
     if (dbOk) {
       const mig = await runMigrations(pool);
       const demoStatus = await ensureDemoMatchSeeded(pool, env.DEMO_MAX_OVERS);
+      const fixturesStatus = await ensureDefaultFixturesSeeded(pool);
       const adminStatus = await seedAdminIfConfigured(pool, env);
       console.log(
         JSON.stringify({
@@ -30,6 +32,7 @@ async function main(): Promise<void> {
           migrationsApplied: mig.applied.length,
           migrationsSkipped: mig.skipped.length,
           demoMatch: demoStatus,
+          fixtures: fixturesStatus,
           adminSeed: adminStatus,
         }),
       );

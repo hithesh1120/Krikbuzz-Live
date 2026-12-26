@@ -56,10 +56,42 @@ interface TeamBadgeProps {
 const TEAM_COLORS: Record<string, { bg: string; ring: string; fg: string }> = {
   DCB: { bg: '#c2410c', ring: 'rgba(255, 237, 213, 0.85)', fg: '#ffffff' },
   MRM: { bg: '#0369a1', ring: 'rgba(224, 242, 254, 0.85)', fg: '#ffffff' },
+  RST: { bg: '#7c3aed', ring: 'rgba(237, 233, 254, 0.85)', fg: '#ffffff' },
+  CSK: { bg: '#ca8a04', ring: 'rgba(254, 249, 195, 0.9)', fg: '#ffffff' },
+  VLT: { bg: '#0f766e', ring: 'rgba(204, 251, 241, 0.85)', fg: '#ffffff' },
+  HLW: { bg: '#be123c', ring: 'rgba(255, 228, 230, 0.85)', fg: '#ffffff' },
+  IND: { bg: '#1d4ed8', ring: 'rgba(219, 234, 254, 0.85)', fg: '#ffffff' },
+  AUS: { bg: '#b45309', ring: 'rgba(254, 243, 199, 0.85)', fg: '#ffffff' },
+  ENG: { bg: '#991b1b', ring: 'rgba(254, 226, 226, 0.85)', fg: '#ffffff' },
+  SA: { bg: '#15803d', ring: 'rgba(220, 252, 231, 0.85)', fg: '#ffffff' },
+  NZ: { bg: '#1f2937', ring: 'rgba(229, 231, 235, 0.85)', fg: '#ffffff' },
+  SL: { bg: '#1e3a8a', ring: 'rgba(219, 234, 254, 0.85)', fg: '#ffffff' },
+  PAK: { bg: '#166534', ring: 'rgba(220, 252, 231, 0.85)', fg: '#ffffff' },
+  WI: { bg: '#7f1d1d', ring: 'rgba(254, 226, 226, 0.85)', fg: '#ffffff' },
+  BAN: { bg: '#047857', ring: 'rgba(209, 250, 229, 0.85)', fg: '#ffffff' },
 };
 
+const FALLBACK_PALETTE = [
+  '#334155',
+  '#4338ca',
+  '#0f766e',
+  '#9a3412',
+  '#6d28d9',
+  '#0e7490',
+];
+
+function getTeamColor(teamId: string) {
+  const key = teamId.toUpperCase();
+  if (TEAM_COLORS[key]) return TEAM_COLORS[key]!;
+  let hash = 0;
+  for (let i = 0; i < key.length; i++) {
+    hash = (hash * 31 + key.charCodeAt(i)) % FALLBACK_PALETTE.length;
+  }
+  return { bg: FALLBACK_PALETTE[hash]!, ring: 'rgba(226, 232, 240, 0.85)', fg: '#ffffff' };
+}
+
 export function TeamBadge({ teamId, size = 32 }: TeamBadgeProps) {
-  const c = TEAM_COLORS[teamId] ?? { bg: '#334155', ring: '#e2e8f0', fg: '#ffffff' };
+  const c = getTeamColor(teamId);
   const initials = teamId.slice(0, 3).toUpperCase();
   return (
     <span

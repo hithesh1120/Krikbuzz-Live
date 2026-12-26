@@ -66,6 +66,8 @@ export const envSchema = z.object({
   VAPID_PUBLIC_KEY: optionalNonEmpty,
   VAPID_PRIVATE_KEY: optionalNonEmpty,
   VAPID_SUBJECT: optionalNonEmpty,
+  CRICKET_API_KEY: optionalNonEmpty,
+  CRICKET_API_BASE_URL: z.string().url().default('https://api.cricapi.com/v1'),
   CRON_SECRET: optionalNonEmpty,
   TRUST_PROXY: booleanFromEnv,
 });

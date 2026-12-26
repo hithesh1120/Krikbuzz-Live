@@ -1,10 +1,16 @@
 import type {
   BallRecord,
+  CreateFixturePayload,
+  FixtureRecord,
+  FixturesListResponse,
+  FixtureStatus,
   MatchListItem,
   MatchSnapshot,
   PredictionBucket,
   PredictionTarget,
   PublicUser,
+  SyncFixturesResponse,
+  UpdateFixturePayload,
 } from '@krikbuzz/shared';
 
 const TOKEN_STORAGE_KEY = 'krikbuzz:authToken';
@@ -229,5 +235,28 @@ export const api = {
     apiRequest<{ subscribed: boolean; removed: boolean }>('/api/push/subscribe', {
       method: 'DELETE',
       body: JSON.stringify({ endpoint }),
+    }),
+  listFixtures: (status?: FixtureStatus | 'all') => {
+    const qs = status && status !== 'all' ? `?status=${encodeURIComponent(status)}` : '';
+    return apiRequest<FixturesListResponse>(`/api/fixtures${qs}`);
+  },
+  createFixture: (payload: CreateFixturePayload) =>
+    apiRequest<{ fixture: FixtureRecord }>('/api/fixtures', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    }),
+  updateFixture: (id: string, payload: UpdateFixturePayload) =>
+    apiRequest<{ fixture: FixtureRecord }>(`/api/fixtures/${encodeURIComponent(id)}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    }),
+  deleteFixture: (id: string) =>
+    apiRequest<{ deleted: boolean; id: string }>(`/api/fixtures/${encodeURIComponent(id)}`, {
+      method: 'DELETE',
+    }),
+  syncFixtures: () =>
+    apiRequest<SyncFixturesResponse>('/api/fixtures/sync', {
+      method: 'POST',
+      body: JSON.stringify({}),
     }),
 };

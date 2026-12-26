@@ -15,6 +15,7 @@ import { registerAuthRoutes } from './auth/routes.js';
 import { registerChatRoutes } from './chat/routes.js';
 import type { AppEnv } from './config/env.js';
 import { buildLoggerOptions } from './config/logger.js';
+import { registerFixtureRoutes } from './fixtures/routes.js';
 import { registerLeaderboardRoutes } from './leaderboard/routes.js';
 import { registerMatchRoutes } from './matches/routes.js';
 import { registerErrorHandler } from './middleware/errorHandler.js';
@@ -98,6 +99,7 @@ export async function buildApp(deps: AppDependencies): Promise<FastifyInstance> 
 
   registerAuthRoutes(app, deps.pool, env);
   registerMatchRoutes(app, deps.pool);
+  registerFixtureRoutes(app, deps.pool, env);
   registerPredictionRoutes(app, deps.pool, env);
   registerLeaderboardRoutes(app, deps.pool, env);
   registerChatRoutes(app, deps.pool, deps.bus, env, deps.ai ?? null);
