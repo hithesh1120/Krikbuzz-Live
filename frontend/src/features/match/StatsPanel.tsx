@@ -53,8 +53,9 @@ function SplitBar({
   leftColor: string;
   rightColor: string;
 }) {
+  const hasValues = leftVal + rightVal > 0;
   const total = Math.max(1, leftVal + rightVal);
-  const leftPct = leftVal + rightVal === 0 ? 50 : Math.round((leftVal / total) * 100);
+  const leftPct = Math.round((leftVal / total) * 100);
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between text-xs">
@@ -63,8 +64,16 @@ function SplitBar({
         <span className="tnum font-bold">{rightVal}</span>
       </div>
       <div className="h-2 rounded-full overflow-hidden flex gap-0.5" style={{ backgroundColor: 'var(--bg-muted)' }}>
-        <div className="h-full rounded-l-full" style={{ width: `${leftPct}%`, backgroundColor: leftColor }} />
-        <div className="h-full rounded-r-full flex-1" style={{ backgroundColor: rightColor }} />
+        {hasValues && (
+          <>
+            {leftVal > 0 && (
+              <div className="h-full rounded-l-full" style={{ width: `${leftPct}%`, backgroundColor: leftColor }} />
+            )}
+            {rightVal > 0 && (
+              <div className="h-full rounded-r-full flex-1" style={{ backgroundColor: rightColor }} />
+            )}
+          </>
+        )}
       </div>
     </div>
   );

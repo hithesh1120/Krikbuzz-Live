@@ -1,11 +1,11 @@
-export function BrandLogo() {
+export function BrandLogo({ onDark = false }: { onDark?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-1.5 sm:gap-2 select-none">
-      <svg viewBox="0 0 28 28" aria-hidden="true" className="w-[22px] h-[22px] min-[380px]:w-6 min-[380px]:h-6 sm:w-7 sm:h-7 shrink-0">
+    <span className="inline-flex items-center gap-2 select-none">
+      <svg viewBox="0 0 28 28" aria-hidden="true" className="w-[24px] h-[24px] sm:w-7 sm:h-7 shrink-0">
         <defs>
           <linearGradient id="kb-ball-grad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#10b981" />
-            <stop offset="100%" stopColor="#047857" />
+            <stop offset="0%" stopColor="#77ed24" />
+            <stop offset="100%" stopColor="#2862e8" />
           </linearGradient>
         </defs>
         <circle cx="14" cy="14" r="13" fill="url(#kb-ball-grad)" />
@@ -27,8 +27,8 @@ export function BrandLogo() {
         />
       </svg>
       <span
-        className="text-[15px] min-[380px]:text-[16px] sm:text-[18px] font-bold tracking-tight leading-none"
-        style={{ color: 'var(--text-primary)' }}
+        className="text-[16px] sm:text-[18px] font-bold tracking-tight leading-none"
+        style={{ color: onDark ? '#ffffff' : 'var(--text-primary)' }}
       >
         krikbuzz
       </span>
@@ -39,6 +39,7 @@ export function BrandLogo() {
 interface TeamBadgeProps {
   teamId: string;
   size?: number;
+  ringClass?: string;
 }
 
 const TEAM_COLORS: Record<string, { bg: string; ring: string; fg: string }> = {
@@ -78,20 +79,20 @@ function getTeamColor(teamId: string) {
   return { bg: FALLBACK_PALETTE[hash]!, ring: 'rgba(226, 232, 240, 0.85)', fg: '#ffffff' };
 }
 
-export function TeamBadge({ teamId, size = 32 }: TeamBadgeProps) {
+export function TeamBadge({ teamId, size = 32, ringClass }: TeamBadgeProps) {
   const c = getTeamColor(teamId);
   const initials = teamId.slice(0, 3).toUpperCase();
   return (
     <span
       aria-hidden="true"
-      className="inline-flex items-center justify-center rounded-full font-display font-extrabold shrink-0 tracking-wide"
+      className={`inline-flex items-center justify-center rounded-full font-bold shrink-0 tracking-wide ${ringClass ?? ''}`}
       style={{
         width: size,
         height: size,
-        fontSize: Math.max(11, Math.round(size * 0.38)),
+        fontSize: Math.max(10, Math.round(size * 0.31)),
         backgroundColor: c.bg,
         color: c.fg,
-        boxShadow: `inset 0 0 0 2px ${c.ring}`,
+        boxShadow: ringClass ? undefined : `inset 0 0 0 1.5px ${c.ring}`,
       }}
     >
       {initials}

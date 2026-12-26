@@ -380,7 +380,7 @@ export function FixtureFormModal({
             <button
               type="button"
               onClick={onClose}
-              className="min-h-[40px] px-4 rounded-lg border font-semibold cursor-pointer"
+              className="min-h-[38px] px-3 rounded-md border inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer"
               style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
             >
               Cancel
@@ -388,7 +388,7 @@ export function FixtureFormModal({
             <button
               type="submit"
               disabled={saving}
-              className="btn-brand min-h-[40px] px-5 rounded-lg font-semibold disabled:opacity-50 cursor-pointer"
+              className="btn-brand min-h-[38px] px-4 font-semibold disabled:opacity-50 cursor-pointer"
             >
               {saving ? 'Saving…' : initial ? 'Save Changes' : 'Create Match'}
             </button>

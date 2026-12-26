@@ -65,32 +65,32 @@ function relativeTimeLabel(iso: string, status: FixtureStatus): string | null {
 function statusPillStyle(status: FixtureStatus) {
   if (status === 'live') {
     return {
-      bg: 'rgba(220, 38, 38, 0.14)',
-      fg: 'var(--danger)',
-      border: 'rgba(220, 38, 38, 0.35)',
+      bg: 'var(--live-red-soft)',
+      fg: 'var(--live-red)',
+      border: 'rgba(239, 59, 59, 0.35)',
       label: 'LIVE',
     };
   }
   if (status === 'scheduled') {
     return {
-      bg: 'var(--warning-soft)',
-      fg: 'var(--warning)',
-      border: 'rgba(245, 158, 11, 0.38)',
+      bg: 'var(--info-bg)',
+      fg: 'var(--info-fg)',
+      border: 'var(--info-border)',
       label: 'SCHEDULED',
     };
   }
   if (status === 'completed') {
     return {
-      bg: 'var(--brand-soft)',
-      fg: 'var(--brand)',
-      border: 'rgba(16, 185, 129, 0.35)',
+      bg: 'var(--live-green-soft)',
+      fg: 'var(--live-green-text)',
+      border: 'rgba(76, 196, 90, 0.32)',
       label: 'COMPLETED',
     };
   }
   return {
-    bg: 'rgba(14, 165, 233, 0.14)',
-    fg: 'var(--ball-four-accent)',
-    border: 'rgba(14, 165, 233, 0.35)',
+    bg: 'var(--bg-muted)',
+    fg: 'var(--text-secondary)',
+    border: 'var(--border)',
     label: 'UPCOMING',
   };
 }
@@ -217,7 +217,7 @@ export function MatchesHubPanel({ liveMatch, onWatchLive }: MatchesHubPanelProps
                 className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold"
                 style={
                   hasRealData
-                    ? { backgroundColor: 'var(--brand-soft)', color: 'var(--brand)' }
+                    ? { backgroundColor: 'var(--live-green-soft)', color: 'var(--live-green-text)' }
                     : { backgroundColor: 'var(--bg-muted)', color: 'var(--text-secondary)', border: '1px solid var(--border)' }
                 }
               >
@@ -232,7 +232,7 @@ export function MatchesHubPanel({ liveMatch, onWatchLive }: MatchesHubPanelProps
                 type="button"
                 disabled={syncing}
                 onClick={() => void handleSync()}
-                className="min-h-[38px] px-3 rounded-lg border inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer disabled:opacity-50"
+                className="min-h-[38px] px-3 rounded-md border inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer disabled:opacity-50"
                 style={{
                   borderColor: 'var(--border-strong)',
                   backgroundColor: 'var(--bg-muted)',
@@ -250,7 +250,7 @@ export function MatchesHubPanel({ liveMatch, onWatchLive }: MatchesHubPanelProps
                   setFormError(null);
                   setModalOpen(true);
                 }}
-                className="btn-brand min-h-[38px] px-3 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+                className="btn-brand min-h-[38px] px-3 inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Add Match</span>
@@ -260,7 +260,8 @@ export function MatchesHubPanel({ liveMatch, onWatchLive }: MatchesHubPanelProps
         </div>
 
         {/* Filter Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5" role="tablist" aria-label="Filter matches by status">
+        <div className="relative">
+        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pr-6 sm:pr-0 pb-0.5" role="tablist" aria-label="Filter matches by status">
           {FILTERS.map((f) => {
             const active = filter === f.id;
             const count = f.id === 'live' ? counts.live + 1 : f.id === 'all' ? counts.all + 1 : counts[f.id];
@@ -296,6 +297,12 @@ export function MatchesHubPanel({ liveMatch, onWatchLive }: MatchesHubPanelProps
               </button>
             );
           })}
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none sm:hidden absolute top-0 right-0 bottom-0 w-7"
+          style={{ background: 'linear-gradient(to right, transparent, var(--bg-card))' }}
+        />
         </div>
 
         {isAdmin && (
@@ -339,15 +346,15 @@ export function MatchesHubPanel({ liveMatch, onWatchLive }: MatchesHubPanelProps
       {showLiveDemo && (
         <article
           className="card p-4 space-y-3"
-          style={{ borderLeft: '3px solid var(--danger)' }}
+          style={{ borderLeft: '3px solid var(--live-red)' }}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2">
               <span
-                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider"
-                style={{ backgroundColor: 'rgba(220, 38, 38, 0.14)', color: 'var(--danger)', border: '1px solid rgba(220, 38, 38, 0.35)' }}
+                className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-bold tracking-wider text-white"
+                style={{ backgroundColor: '#ef3b3b' }}
               >
-                <span className="w-1.5 h-1.5 rounded-full live-dot" style={{ backgroundColor: 'var(--danger)' }} />
+                <span className="w-1.5 h-1.5 rounded-full bg-white live-dot" />
                 LIVE NOW
               </span>
               <span
@@ -364,7 +371,7 @@ export function MatchesHubPanel({ liveMatch, onWatchLive }: MatchesHubPanelProps
             <button
               type="button"
               onClick={onWatchLive}
-              className="btn-brand min-h-[34px] px-3 rounded-lg inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer"
+              className="btn-brand min-h-[34px] px-3 inline-flex items-center gap-1.5 text-[12px] font-semibold cursor-pointer"
             >
               Watch Live <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
             </button>
@@ -412,7 +419,7 @@ export function MatchesHubPanel({ liveMatch, onWatchLive }: MatchesHubPanelProps
       {fixturesQuery.isLoading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="card h-44 animate-pulse" style={{ backgroundColor: 'var(--bg-card)' }} />
+            <div key={i} className="card h-44" style={{ backgroundColor: 'var(--bg-muted)' }} />
           ))}
         </div>
       ) : fixturesQuery.isError ? (
@@ -524,7 +531,7 @@ export function MatchesHubPanel({ liveMatch, onWatchLive }: MatchesHubPanelProps
                 {f.resultText && (
                   <p
                     className="text-xs font-semibold leading-snug"
-                    style={{ color: f.status === 'completed' ? 'var(--brand)' : 'var(--text-secondary)' }}
+                    style={{ color: f.status === 'completed' ? 'var(--live-green-text)' : 'var(--text-secondary)' }}
                   >
                     {f.resultText}
                   </p>
@@ -569,7 +576,7 @@ export function MatchesHubPanel({ liveMatch, onWatchLive }: MatchesHubPanelProps
                         type="button"
                         onClick={() => void handleQuickStatus(f, 'completed')}
                         className="min-h-[32px] px-2.5 rounded-lg border inline-flex items-center gap-1 font-semibold cursor-pointer"
-                        style={{ borderColor: 'rgba(16, 185, 129, 0.35)', backgroundColor: 'var(--brand-soft)', color: 'var(--brand)' }}
+                        style={{ borderColor: 'rgba(76, 196, 90, 0.35)', backgroundColor: 'var(--live-green-soft)', color: 'var(--live-green-text)' }}
                       >
                         <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                         Complete

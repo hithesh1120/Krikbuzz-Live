@@ -113,7 +113,7 @@ export function AuthModal({ open, contextMessage, onClose }: AuthModalProps) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 className="w-full min-h-[42px] rounded-lg border px-3 text-sm"
-                style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+                style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
               />
             </div>
           )}
@@ -130,7 +130,7 @@ export function AuthModal({ open, contextMessage, onClose }: AuthModalProps) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full min-h-[42px] rounded-lg border px-3 text-sm"
-              style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
             />
           </div>
 
@@ -147,7 +147,7 @@ export function AuthModal({ open, contextMessage, onClose }: AuthModalProps) {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full min-h-[42px] rounded-lg border px-3 text-sm"
-              style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
+              style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-primary)' }}
             />
           </div>
 
@@ -160,8 +160,7 @@ export function AuthModal({ open, contextMessage, onClose }: AuthModalProps) {
           <button
             type="submit"
             disabled={submitting}
-            className="w-full min-h-[42px] rounded-lg text-sm font-semibold disabled:opacity-60"
-            style={{ backgroundColor: 'var(--brand)', color: 'var(--brand-text)' }}
+            className="btn-brand w-full min-h-[42px] text-sm font-semibold disabled:opacity-60 cursor-pointer"
           >
             {submitting ? 'Please wait…' : mode === 'login' ? 'Sign in' : 'Create account'}
           </button>

@@ -81,23 +81,20 @@ interface RecentTickerProps {
 export function RecentTicker({ balls, cycleNumber, innings }: RecentTickerProps) {
   const recent = balls
     .filter((b) => b.cycleNumber === cycleNumber && b.innings === innings)
-    .slice(-14);
+    .slice(-12);
 
   if (recent.length === 0) {
     return (
       <div className="text-xs" style={{ color: 'var(--text-muted)' }}>
-        Recent: Waiting for first delivery…
+        Waiting for first delivery…
       </div>
     );
   }
 
   return (
     <div className="relative min-w-0" aria-label="Recent deliveries">
-      <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5 pr-6">
-        <span className="text-[11px] font-semibold uppercase tracking-wider shrink-0" style={{ color: 'var(--text-muted)' }}>
-          Recent
-        </span>
-        <div className="flex items-center gap-1.5 shrink-0">
+      <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 pr-4">
+        <div className="flex items-center gap-1 shrink-0">
           {recent.map((ball, i) => {
             const prev = i > 0 ? recent[i - 1] : null;
             const newOver = prev && prev.overNumber !== ball.overNumber;
@@ -105,18 +102,18 @@ export function RecentTicker({ balls, cycleNumber, innings }: RecentTickerProps)
             const lbl = ballBadgeLabel(ball);
             const isWideBadge = lbl.length >= 2;
             return (
-              <span key={ball.seq} className="inline-flex items-center gap-1.5">
+              <span key={ball.seq} className="inline-flex items-center gap-1">
                 {newOver && (
                   <span
-                    className="text-xs font-mono select-none px-0.5"
-                    style={{ color: 'var(--text-muted)' }}
+                    className="text-[10px] select-none px-0.5"
+                    style={{ color: 'var(--border-strong)' }}
                     aria-hidden="true"
                   >
                     |
                   </span>
                 )}
                 <span
-                  className={`h-6 ${isWideBadge ? 'px-1.5 min-w-[24px] rounded-md' : 'w-6 rounded-full'} inline-flex items-center justify-center font-mono text-[11px] font-bold leading-none`}
+                  className={`h-5 ${isWideBadge ? 'px-1.5 min-w-[20px] rounded-full' : 'w-5 rounded-full'} inline-flex items-center justify-center tnum text-[10px] font-bold leading-none`}
                   style={{
                     backgroundColor: c.bg,
                     color: c.fg,
@@ -131,11 +128,6 @@ export function RecentTicker({ balls, cycleNumber, innings }: RecentTickerProps)
           })}
         </div>
       </div>
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute top-0 right-0 bottom-0 w-7"
-        style={{ background: 'linear-gradient(to right, transparent, var(--bg-muted))' }}
-      />
     </div>
   );
 }

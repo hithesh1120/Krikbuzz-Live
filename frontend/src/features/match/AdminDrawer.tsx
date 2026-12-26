@@ -65,11 +65,11 @@ export function AdminDrawer({ matchId, open, onClose, onOpenMatches }: AdminDraw
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-3">
-      <div
-        className="card px-3 sm:px-3.5 py-2.5 flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs"
-        style={{ borderColor: 'rgba(245, 158, 11, 0.45)', backgroundColor: 'var(--warning-soft)' }}
-      >
+      <div className="page-shell px-3 sm:px-4 pt-3">
+        <div
+          className="card px-3.5 py-2.5 flex flex-wrap items-center gap-1.5 sm:gap-2 text-[12px]"
+          style={{ borderColor: 'rgba(245, 158, 11, 0.45)', backgroundColor: 'var(--warning-soft)' }}
+        >
         <span className="inline-flex items-center gap-1.5 font-bold mr-1" style={{ color: 'var(--warning)' }}>
           <Shield className="w-3.5 h-3.5" aria-hidden="true" />
           Admin Controls
@@ -144,7 +144,7 @@ export function AdminDrawer({ matchId, open, onClose, onOpenMatches }: AdminDraw
             <X className="w-3.5 h-3.5" />
           </button>
         </div>
-      </div>
     </div>
+  </div>
   );
 }
