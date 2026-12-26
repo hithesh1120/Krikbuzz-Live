@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { Mic, MicOff, Send, Volume2, VolumeX } from 'lucide-react';
 import { api, ApiError, type AskResponse } from '../../lib/api';
 
@@ -50,6 +50,7 @@ function getSpeechRecognitionCtor(): (new () => SpeechRecognitionLike) | null {
 }
 
 export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
+  const inputId = useId();
   const [question, setQuestion] = useState('');
   const [interimText, setInterimText] = useState('');
   const [entries, setEntries] = useState<Entry[]>([]);
@@ -188,8 +189,8 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
       {/* Header + Speak Answer toggle */}
       <div className="flex items-start justify-between gap-2 pb-2.5 border-b shrink-0" style={{ borderColor: 'var(--border)' }}>
         <div>
-          <h3 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
-            Ask the Match
+          <h3 className="text-[14px] font-semibold" style={{ color: 'var(--text-primary)' }}>
+            Ask KrikAI
           </h3>
           <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>
             Answers from live match stats.
@@ -208,10 +209,10 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
             aria-pressed={speakEnabled}
             aria-label={speakEnabled ? 'Mute spoken answers' : 'Speak answers aloud'}
             title={speakEnabled ? 'Speak answers: ON' : 'Speak answers: OFF'}
-            className="h-9 w-9 sm:w-auto sm:h-8 sm:px-2 rounded-lg border inline-flex items-center justify-center gap-1 text-[11px] font-semibold shrink-0 cursor-pointer"
+            className="h-9 w-9 sm:w-auto sm:h-8 sm:px-2.5 rounded-md border inline-flex items-center justify-center gap-1 text-[11px] font-semibold shrink-0 cursor-pointer"
             style={
               speakEnabled
-                ? { backgroundColor: 'var(--brand-soft)', borderColor: 'var(--brand)', color: 'var(--brand)' }
+                ? { backgroundColor: 'var(--info-bg)', borderColor: 'var(--brand)', color: 'var(--brand)' }
                 : { backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }
             }
           >
@@ -222,10 +223,10 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
       </div>
 
       {/* Scrollable Q&A area */}
-      <div className="flex-1 min-h-0 overflow-y-auto slim-scroll py-3 pr-1.5 space-y-3">
+      <div className="flex-1 min-h-0 overflow-y-auto slim-scroll py-3 pr-1 space-y-2.5">
         {entries.length === 0 ? (
           <div className="space-y-3">
-            <p className="text-xs leading-relaxed" style={{ color: 'var(--text-muted)' }}>
+            <p className="text-[12px] leading-relaxed" style={{ color: 'var(--text-muted)' }}>
               Ask about scores, batters, bowlers, overs, or pick a quick question below.
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -235,7 +236,7 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
                   type="button"
                   disabled={loading}
                   onClick={() => void ask(p.q)}
-                  className="text-xs px-2.5 py-1.5 rounded-full border transition-colors hover:border-[var(--brand)] disabled:opacity-50 cursor-pointer"
+                  className="text-[12px] px-2.5 py-1 rounded-full border transition-colors duration-150 hover:border-[var(--brand)] disabled:opacity-50 cursor-pointer"
                   style={{
                     backgroundColor: 'var(--bg-muted)',
                     borderColor: 'var(--border)',
@@ -250,18 +251,18 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
         ) : (
           <>
             {entries.map((entry) => (
-              <div key={entry.id} className="space-y-1.5 text-xs">
+              <div key={entry.id} className="space-y-1.5 text-[12px]">
                 <div className="flex justify-end">
                   <div
-                    className="rounded-xl rounded-tr-sm px-3 py-1.5 max-w-[90%] font-medium"
-                    style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--text-primary)' }}
+                    className="rounded-lg px-3 py-1.5 max-w-[90%] font-medium border"
+                    style={{ backgroundColor: 'var(--info-bg)', borderColor: 'var(--info-border)', color: 'var(--text-primary)' }}
                   >
                     {entry.question}
                   </div>
                 </div>
                 <div className="flex justify-start">
                   <div
-                    className="rounded-xl rounded-tl-sm px-3 py-2 max-w-[94%] border space-y-1"
+                    className="rounded-lg px-3 py-2 max-w-[94%] border space-y-1"
                     style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)' }}
                   >
                     {entry.error ? (
@@ -273,7 +274,7 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
                         <p className="text-[13px] leading-snug" style={{ color: 'var(--text-primary)' }}>
                           {entry.response.answer}
                         </p>
-                        <p className="text-[10px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                        <p className="text-[10.5px] tnum" style={{ color: 'var(--text-muted)' }}>
                           Live as of ball #{entry.response.grounded_seq}
                         </p>
                       </>
@@ -287,10 +288,10 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
         )}
       </div>
 
-      {/* Pinned bottom chips + Voice Mic + Input */}
+      {/* Pinned Ask KrikAI pill input (with gradient border & round gradient dot) */}
       <div className="pt-2.5 border-t space-y-2 shrink-0" style={{ borderColor: 'var(--border)' }}>
         {entries.length > 0 && (
-          <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 sm:overflow-x-auto sm:no-scrollbar">
+          <div className="flex flex-wrap items-center gap-1.5">
             {PRESETS.slice(0, 3).map((p) => (
               <button
                 key={p.label}
@@ -319,7 +320,7 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
             }}
           >
             {listening && (
-              <span className="w-2 h-2 rounded-full live-dot shrink-0" style={{ backgroundColor: 'var(--danger)' }} />
+              <span className="w-2 h-2 rounded-full live-dot shrink-0" style={{ backgroundColor: 'var(--live-red)' }} />
             )}
             <span className="truncate">
               {listening
@@ -331,23 +332,21 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
           </div>
         )}
 
-        <form onSubmit={handleSubmit} className="flex gap-1.5">
-          <label htmlFor="ask-input" className="sr-only">
+        <form onSubmit={handleSubmit} className="ai-border-input flex items-center gap-1.5 pl-2.5 pr-1.5 py-1">
+          <span className="ai-dot w-5 h-5 rounded-full shrink-0" aria-hidden="true" />
+          <label htmlFor={inputId} className="sr-only">
             Question about the match
           </label>
           <input
-            id="ask-input"
+            id={inputId}
+            data-ask-input="true"
             type="text"
             maxLength={300}
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            placeholder="Ask the match…"
-            className="flex-1 min-w-0 min-h-[44px] lg:min-h-[40px] rounded-lg border px-3 text-[13px]"
-            style={{
-              backgroundColor: 'var(--bg-muted)',
-              borderColor: 'var(--border)',
-              color: 'var(--text-primary)',
-            }}
+            placeholder="Ask KrikAI…"
+            className="flex-1 min-w-0 min-h-[38px] lg:min-h-[32px] bg-transparent border-0 outline-none focus-visible:outline-none text-[13px]"
+            style={{ color: 'var(--text-primary)' }}
           />
           <button
             type="button"
@@ -355,11 +354,11 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
             disabled={!hasSpeechApi}
             aria-label={listening ? 'Stop voice input' : 'Ask by voice'}
             title={hasSpeechApi ? (listening ? 'Stop recording' : 'Ask by voice') : 'Voice input unsupported in this browser'}
-            className={`min-w-[44px] min-h-[44px] lg:min-w-[40px] lg:min-h-[40px] rounded-lg border flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 ${listening ? 'live-dot' : ''}`}
+            className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 cursor-pointer disabled:opacity-40 ${listening ? 'live-dot' : ''}`}
             style={
               listening
-                ? { backgroundColor: 'var(--danger)', borderColor: 'var(--danger)', color: '#ffffff' }
-                : { backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-secondary)' }
+                ? { backgroundColor: 'var(--live-red)', color: '#ffffff' }
+                : { color: 'var(--text-muted)' }
             }
           >
             {listening ? <MicOff className="w-4 h-4" aria-hidden="true" /> : <Mic className="w-4 h-4" aria-hidden="true" />}
@@ -368,7 +367,8 @@ export function AskPanel({ matchId, cycleNumber }: AskPanelProps) {
             type="submit"
             disabled={loading || !question.trim()}
             aria-label="Ask question"
-            className="btn-brand min-w-[44px] min-h-[44px] lg:min-w-[40px] lg:min-h-[40px] rounded-lg flex items-center justify-center disabled:opacity-45 shrink-0 cursor-pointer"
+            className="w-8 h-8 rounded-full flex items-center justify-center disabled:opacity-40 shrink-0 cursor-pointer"
+            style={{ color: 'var(--brand)' }}
           >
             <Send className="w-4 h-4" aria-hidden="true" />
           </button>

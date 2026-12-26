@@ -58,7 +58,7 @@ function InningsTable({
                 return (
                   <tr key={b.playerId} style={{ borderColor: 'var(--border)' }}>
                     <td className="py-2.5 pl-3 pr-2 sm:pl-4 sm:pr-3">
-                      <span className="font-semibold" style={{ color: active ? 'var(--brand)' : 'var(--text-primary)' }}>
+                      <span className="font-semibold" style={{ color: active ? 'var(--info-fg)' : 'var(--text-primary)' }}>
                         {b.name}{active ? '*' : ''}
                       </span>
                       <div className="text-[11px] sm:text-xs" style={{ color: 'var(--text-muted)' }}>

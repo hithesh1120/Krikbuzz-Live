@@ -9,6 +9,7 @@ import {
   Menu,
   MessageCircle,
   Moon,
+  Sparkles,
   Sun,
   Target,
   User,
@@ -41,27 +42,28 @@ import { useMatchSocket, type WsAnyEvent, type WsBallEvent } from '../hooks/useM
 import { usePwaAndPush } from '../hooks/usePwaAndPush';
 import { api, type ChatMessageItem } from '../lib/api';
 
-type MainTab = 'live' | 'scorecard' | 'overs' | 'stats' | 'squads' | 'matches';
+type MainTab = 'live' | 'matches' | 'scorecard' | 'overs' | 'stats' | 'squads';
 type RailTab = 'predict' | 'ranks' | 'chat' | 'ask';
-type MobileTab = 'live' | 'scorecard' | 'overs' | 'stats' | 'squads' | 'matches' | 'predict' | 'ranks' | 'chat' | 'ask';
+type MobileTab = 'live' | 'matches' | 'scorecard' | 'overs' | 'stats' | 'squads' | 'predict' | 'ranks' | 'chat' | 'ask';
 
 const MATCH_ID = 'demo';
 
 function MatchSkeleton() {
   return (
-    <main className="max-w-7xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-6 space-y-4" aria-label="Loading match centre">
-      <div className="card p-5 space-y-3 animate-pulse">
-        <div className="h-3 w-48 rounded" style={{ backgroundColor: 'var(--bg-muted)' }} />
-        <div className="h-8 w-80 max-w-full rounded" style={{ backgroundColor: 'var(--bg-muted)' }} />
-        <div className="h-5 w-60 max-w-full rounded" style={{ backgroundColor: 'var(--bg-muted)' }} />
-      </div>
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-8 space-y-4">
-          <div className="card h-36 animate-pulse" style={{ backgroundColor: 'var(--bg-card)' }} />
-          <div className="card h-64 animate-pulse" style={{ backgroundColor: 'var(--bg-card)' }} />
+    <main className="page-shell px-3 sm:px-4 py-5 space-y-5" aria-label="Loading match centre">
+      <div className="card h-[185px] rounded-[14px]" style={{ backgroundColor: 'var(--bg-muted)' }} />
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_328px] gap-5">
+        <div className="space-y-4">
+          <div className="card h-44" style={{ backgroundColor: 'var(--bg-card)' }} />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div className="card h-[76px]" />
+            <div className="card h-[76px]" />
+            <div className="card h-[76px]" />
+          </div>
+          <div className="card h-64" />
         </div>
-        <div className="hidden lg:block lg:col-span-4">
-          <div className="card h-[540px] animate-pulse" style={{ backgroundColor: 'var(--bg-card)' }} />
+        <div className="hidden lg:block">
+          <div className="card h-[520px]" />
         </div>
       </div>
     </main>
@@ -218,13 +220,13 @@ export function MatchCentrePage() {
     { id: 'live', label: 'Live' },
     { id: 'matches', label: 'Matches' },
     { id: 'scorecard', label: 'Scorecard' },
-    { id: 'predict', label: 'Predict' },
-    { id: 'ranks', label: 'Ranks' },
-    { id: 'chat', label: 'Chat' },
-    { id: 'ask', label: 'Ask' },
     { id: 'overs', label: 'Overs' },
     { id: 'stats', label: 'Stats' },
     { id: 'squads', label: 'Squads' },
+    { id: 'predict', label: 'Predict' },
+    { id: 'ranks', label: 'Ranks' },
+    { id: 'chat', label: 'Chat' },
+    { id: 'ask', label: 'Ask AI' },
   ];
 
   const quickBottomNav: Array<{ id: MobileTab; label: string; icon: typeof Activity }> = [
@@ -248,7 +250,24 @@ export function MatchCentrePage() {
     }
   };
 
-  const showPwaBadge = !pwa.isOnline || pwa.canInstall;
+  const openKrikAi = () => {
+    if (window.innerWidth >= 1024) {
+      setRailTab('ask');
+      window.setTimeout(() => {
+        const inputs = document.querySelectorAll<HTMLInputElement>('[data-ask-input="true"]');
+        for (const el of inputs) {
+          if (el.offsetParent !== null) {
+            el.focus();
+            break;
+          }
+        }
+      }, 60);
+    } else {
+      setMobileTab('ask');
+      setMobileMenuOpen(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  };
 
   const selectMobileTab = (id: MobileTab) => {
     setMobileTab(id);
@@ -256,26 +275,67 @@ export function MatchCentrePage() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const showPwaBadge = !pwa.isOnline || pwa.canInstall;
+
   return (
     <div className="min-h-screen flex flex-col pb-mobile-nav">
-      {/* Top Navigation Bar (h-14 sticky with backdrop blur & hairline border) */}
+      {/* Dark Top Navigation Bar (#0C1421, ~56px) */}
       <header
-        className="sticky top-0 z-30 border-b backdrop-blur-md"
-        style={{ backgroundColor: 'var(--bg-header)', borderColor: 'var(--border)' }}
+        className="sticky top-0 z-30 border-b"
+        style={{ backgroundColor: 'var(--header-bg)', borderColor: 'var(--header-border)' }}
       >
-        <div className="max-w-7xl mx-auto px-2.5 min-[380px]:px-3.5 sm:px-6 h-14 flex items-center justify-between gap-1.5 sm:gap-3">
-          {/* Left: Logo + Telemetry Pill */}
-          <div className="flex items-center gap-2 sm:gap-4 min-w-0">
+        <div className="page-shell px-3 sm:px-4 h-14 flex items-center justify-between gap-2 sm:gap-3">
+          {/* Left: Logo + single outlined red LIVE pill */}
+          <div className="flex items-center gap-2.5 shrink-0">
             <a href="/" className="no-underline shrink-0 focus-visible:ring-2 rounded-md">
-              <BrandLogo />
+              <BrandLogo onDark />
             </a>
             <div className="hidden sm:flex items-center">
               <ConnectionBadge state={connectionState} lastSeq={lastSeq} latencyMs={latencyMs} />
             </div>
           </div>
 
-          {/* Right: Alerts, Conditional PWA Badge, Theme Toggle, Auth / User Pill */}
-          <div className="flex items-center gap-1 min-[380px]:gap-1.5 sm:gap-2 shrink-0">
+          {/* Center: Dark rounded navigation track (desktop lg+) */}
+          <nav
+            aria-label="Match sections"
+            className="hidden lg:flex items-center gap-0.5 p-1 rounded-full shrink-0"
+            style={{ backgroundColor: 'var(--header-track)', border: '1px solid var(--header-border)' }}
+          >
+            <div className="flex items-center gap-0.5" role="tablist">
+              {mainTabs.map((t) => {
+                const active = mainTab === t.id;
+                return (
+                  <button
+                    key={t.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setMainTab(t.id)}
+                    className="relative h-8 px-3 rounded-full text-[12.5px] font-medium whitespace-nowrap cursor-pointer transition-colors duration-150"
+                    style={{
+                      backgroundColor: active ? 'var(--brand)' : 'transparent',
+                      color: active ? '#ffffff' : 'var(--header-text)',
+                    }}
+                  >
+                    {t.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={openKrikAi}
+              className="ai-pill h-8 px-3 inline-flex items-center gap-1.5 text-[12.5px] font-semibold whitespace-nowrap cursor-pointer ml-0.5"
+              title="Open Ask KrikAI assistant"
+            >
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              KrikAI
+            </button>
+          </nav>
+
+          {/* Right: Install, Notification bell, Theme pill switch, Sign in / User */}
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {showPwaBadge && (
               pwa.isOnline && pwa.canInstall ? (
                 <button
@@ -283,12 +343,8 @@ export function MatchCentrePage() {
                   onClick={() => void pwa.promptInstall()}
                   aria-label="Install Krikbuzz Live app"
                   title="Install Krikbuzz Live for offline scorecard access"
-                  className="h-8 w-8 min-[380px]:h-9 min-[380px]:w-9 md:w-auto md:px-2.5 rounded-lg border inline-flex items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer focus-visible:ring-2"
-                  style={{
-                    borderColor: 'var(--border)',
-                    backgroundColor: 'var(--bg-muted)',
-                    color: 'var(--text-primary)',
-                  }}
+                  className="h-8 w-8 sm:w-auto sm:px-2.5 rounded-md border inline-flex items-center justify-center gap-1.5 text-[12px] font-medium whitespace-nowrap cursor-pointer text-slate-200 hover:bg-white/5 transition-colors duration-150"
+                  style={{ borderColor: 'rgba(255,255,255,0.16)' }}
                 >
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   <span className="hidden md:inline">Install</span>
@@ -296,20 +352,19 @@ export function MatchCentrePage() {
               ) : (
                 <span
                   title="Offline scorecard cached on this device"
-                  className="h-8 w-8 min-[380px]:h-9 min-[380px]:w-9 md:w-auto md:px-2.5 rounded-lg border inline-flex items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap"
+                  className="h-8 w-8 sm:w-auto sm:px-2.5 rounded-md border inline-flex items-center justify-center gap-1.5 text-[11px] font-medium whitespace-nowrap text-red-300"
                   style={{
-                    borderColor: 'rgba(220, 38, 38, 0.35)',
-                    backgroundColor: 'var(--danger-soft)',
-                    color: 'var(--danger)',
+                    borderColor: 'rgba(239, 59, 59, 0.45)',
+                    backgroundColor: 'rgba(239, 59, 59, 0.14)',
                   }}
                 >
                   <WifiOff className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span className="hidden md:inline">Offline scorecard cached</span>
+                  <span className="hidden md:inline">Offline</span>
                 </span>
               )
             )}
 
-            {/* Wicket Alerts Bell Toggle */}
+            {/* Notification Bell (square outlined) */}
             <button
               type="button"
               onClick={() => void pwa.togglePush()}
@@ -323,78 +378,82 @@ export function MatchCentrePage() {
                     ? 'Wicket alerts enabled'
                     : 'Enable Web Push wicket alerts'
               }
-              className="relative h-8 w-8 min-[380px]:h-9 min-[380px]:w-9 sm:w-auto sm:px-2.5 rounded-lg border inline-flex items-center justify-center gap-1.5 text-xs font-semibold whitespace-nowrap cursor-pointer disabled:opacity-50 focus-visible:ring-2"
+              className="relative h-8 w-8 rounded-md border inline-flex items-center justify-center cursor-pointer disabled:opacity-50 text-slate-200 hover:bg-white/5 transition-colors duration-150"
               style={{
-                borderColor: pwa.pushEnabled ? 'rgba(16, 185, 129, 0.4)' : 'var(--border)',
-                backgroundColor: pwa.pushEnabled ? 'var(--brand-soft)' : 'transparent',
-                color: pwa.pushEnabled ? 'var(--brand)' : 'var(--text-secondary)',
+                borderColor: pwa.pushEnabled ? 'rgba(119, 237, 36, 0.55)' : 'rgba(255,255,255,0.16)',
               }}
             >
               {pwa.pushDenied ? (
-                <BellOff className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <BellOff className="w-4 h-4" aria-hidden="true" />
               ) : (
-                <Bell className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <Bell className="w-4 h-4" aria-hidden="true" />
               )}
-              <span className="hidden sm:inline">Alerts</span>
               {pwa.pushEnabled && (
                 <span
-                  className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full"
-                  style={{ backgroundColor: '#10b981' }}
+                  className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full"
+                  style={{ backgroundColor: '#77ed24' }}
                   aria-hidden="true"
                 />
               )}
             </button>
 
-            {/* Theme Toggle */}
+            {/* Theme Pill Switch */}
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
-              className="h-8 w-8 min-[380px]:h-9 min-[380px]:w-9 rounded-lg border flex items-center justify-center shrink-0 cursor-pointer focus-visible:ring-2"
-              style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
+              title={`Switch to ${theme === 'light' ? 'dark' : 'light'} mode`}
+              className="relative h-8 w-[50px] rounded-full border p-0.5 flex items-center cursor-pointer transition-colors duration-150 shrink-0"
+              style={{
+                borderColor: 'rgba(255,255,255,0.16)',
+                backgroundColor: 'var(--header-track)',
+              }}
             >
-              {theme === 'light' ? <Moon className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+              <span
+                className={`h-6 w-6 rounded-full inline-flex items-center justify-center transition-transform duration-150 ${
+                  theme === 'dark' ? 'translate-x-[18px]' : 'translate-x-0'
+                }`}
+                style={{ backgroundColor: '#2862e8', color: '#ffffff' }}
+              >
+                {theme === 'light' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+              </span>
             </button>
 
-            {/* Auth / Role Menu */}
+            {/* Sign in / User Menu */}
             {user ? (
               <div
-                className="h-8 min-[380px]:h-9 rounded-lg border inline-flex items-center overflow-hidden shrink-0"
-                style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-muted)' }}
+                className="h-8 rounded-md border inline-flex items-center overflow-hidden shrink-0"
+                style={{ borderColor: 'rgba(255,255,255,0.16)', backgroundColor: 'var(--header-track)' }}
               >
                 <button
                   type="button"
                   onClick={() => setProfileOpen(true)}
                   aria-label="Open profile and prediction history"
-                  className="h-full px-2 sm:px-2.5 inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer hover:bg-[var(--bg-hover)] focus-visible:ring-2"
-                  style={{ color: 'var(--text-primary)' }}
+                  className="h-full px-2 sm:px-2.5 inline-flex items-center gap-1.5 text-[12px] font-medium text-slate-100 cursor-pointer hover:bg-white/5"
                 >
                   <User className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span className="hidden sm:inline max-w-[96px] truncate">{user.name}</span>
+                  <span className="hidden sm:inline max-w-[84px] truncate">{user.name}</span>
                 </button>
                 {user.role === 'admin' ? (
                   <button
                     type="button"
                     onClick={() => setAdminOpen((v) => !v)}
                     aria-expanded={adminOpen}
-                    aria-label="Toggle admin simulator controls"
-                    title="Open Admin Simulator Controls"
-                    className="h-full px-1.5 sm:px-2 border-l text-[9.5px] sm:text-[10px] font-mono font-bold uppercase tracking-wider cursor-pointer focus-visible:ring-2"
+                    aria-label="Toggle admin controls"
+                    title="Open Admin Controls"
+                    className="h-full px-1.5 sm:px-2 border-l text-[10px] font-bold uppercase tracking-wider cursor-pointer"
                     style={{
-                      borderColor: 'var(--border)',
-                      backgroundColor: adminOpen ? 'var(--ball-six-bg)' : 'var(--warning-soft)',
-                      color: adminOpen ? '#020617' : 'var(--warning)',
+                      borderColor: 'rgba(255,255,255,0.14)',
+                      backgroundColor: adminOpen ? '#f59e0b' : 'rgba(245, 158, 11, 0.2)',
+                      color: adminOpen ? '#0c1421' : '#fcd34d',
                     }}
                   >
                     ADMIN
                   </button>
                 ) : (
                   <span
-                    className="h-full px-1.5 sm:px-2 border-l inline-flex items-center text-[9.5px] sm:text-[10px] font-mono font-bold uppercase tracking-wider"
-                    style={{
-                      borderColor: 'var(--border)',
-                      color: 'var(--brand)',
-                    }}
+                    className="h-full px-1.5 sm:px-2 border-l inline-flex items-center text-[10px] font-bold uppercase tracking-wider text-sky-300"
+                    style={{ borderColor: 'rgba(255,255,255,0.14)' }}
                   >
                     FAN
                   </span>
@@ -404,7 +463,7 @@ export function MatchCentrePage() {
               <button
                 type="button"
                 onClick={() => openAuth()}
-                className="btn-brand h-8 min-[380px]:h-9 px-2.5 sm:px-3.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer focus-visible:ring-2"
+                className="btn-brand h-8 px-3 sm:px-3.5 text-[12.5px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Sign in
               </button>
@@ -418,10 +477,10 @@ export function MatchCentrePage() {
         <div className="fixed top-16 left-3 right-3 sm:left-auto sm:right-4 z-50 sm:max-w-xs">
           <div
             role="status"
-            className="card px-3 py-2 flex items-center gap-2 text-xs font-medium shadow-lg"
+            className="card px-3 py-2 flex items-center gap-2 text-[12px] font-medium"
             style={{
               backgroundColor: pwa.toast.kind === 'ok' ? 'var(--bg-card)' : 'var(--warning-soft)',
-              borderColor: pwa.toast.kind === 'ok' ? 'var(--brand)' : 'var(--ball-extra-border)',
+              borderColor: pwa.toast.kind === 'ok' ? 'var(--border-strong)' : 'var(--warning)',
               color: pwa.toast.kind === 'ok' ? 'var(--text-primary)' : 'var(--warning)',
             }}
           >
@@ -441,14 +500,14 @@ export function MatchCentrePage() {
       {snapshotQuery.isLoading ? (
         <MatchSkeleton />
       ) : snapshotQuery.isError || !liveSnapshot || !activeInn ? (
-        <main className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-16 text-center space-y-3">
+        <main className="page-shell px-4 py-16 text-center space-y-3">
           <p className="text-sm" style={{ color: 'var(--danger)' }}>
             Could not load match data.
           </p>
           <button
             type="button"
             onClick={() => void snapshotQuery.refetch()}
-            className="btn-brand min-h-[42px] px-5 rounded-lg text-sm font-semibold cursor-pointer"
+            className="btn-brand min-h-[42px] px-5 text-sm font-semibold cursor-pointer"
           >
             Retry
           </button>
@@ -463,58 +522,39 @@ export function MatchCentrePage() {
             latencyMs={latencyMs}
           />
 
-          {/* Sticky Secondary Navigation Bar */}
+          {/* Mobile/Tablet Secondary Navigation Bar (< lg) */}
           <nav
             aria-label="Match sections"
-            className="sticky top-14 z-20 border-b backdrop-blur-md"
-            style={{ backgroundColor: 'var(--bg-header)', borderColor: 'var(--border)' }}
+            className="lg:hidden sticky top-14 z-20 border-b"
+            style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
           >
-            <div className="max-w-7xl mx-auto px-3 sm:px-6">
-              <div className="hidden lg:flex items-center gap-6" role="tablist">
-                {mainTabs.map((t) => (
+            <div className="page-shell px-3 sm:px-4 relative">
+              <div className="flex items-center gap-4 sm:gap-6 overflow-x-auto no-scrollbar pr-6 md:pr-0" role="tablist">
+                {mobileTabs.map((t) => (
                   <button
                     key={t.id}
                     type="button"
                     role="tab"
-                    aria-selected={mainTab === t.id}
-                    onClick={() => setMainTab(t.id)}
+                    aria-selected={mobileTab === t.id}
+                    onClick={() => setMobileTab(t.id)}
                     className="tab-btn"
                   >
                     {t.label}
                   </button>
                 ))}
               </div>
-
-              <div className="relative lg:hidden">
-                <div className="flex items-center gap-4 sm:gap-5 md:gap-7 overflow-x-auto no-scrollbar pr-6 md:pr-0" role="tablist">
-                  {mobileTabs.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={mobileTab === t.id}
-                      onClick={() => setMobileTab(t.id)}
-                      className="tab-btn"
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none md:hidden absolute top-0 right-0 bottom-0 w-7"
-                  style={{
-                    background: 'linear-gradient(to right, transparent, var(--bg-header))',
-                  }}
-                />
-              </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none md:hidden absolute top-0 right-0 bottom-0 w-7"
+                style={{ background: 'linear-gradient(to right, transparent, var(--bg-card))' }}
+              />
             </div>
           </nav>
 
           {connectionState === 'RECONNECTING' && (
             <div
               role="status"
-              className="border-b px-4 py-1.5 text-center text-xs font-medium"
+              className="border-b px-4 py-1.5 text-center text-[12px] font-medium"
               style={{
                 backgroundColor: 'var(--warning-soft)',
                 borderColor: 'var(--border)',
@@ -538,10 +578,10 @@ export function MatchCentrePage() {
             />
           )}
 
-          <main className="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 pt-3.5 sm:pt-4 pb-6 sm:pb-8">
-            {/* Desktop 8 / 4 Cockpit */}
-            <div className="hidden lg:grid lg:grid-cols-12 gap-5 items-start">
-              <div className="lg:col-span-8 min-w-0 space-y-3.5">
+          <main className="flex-1 page-shell px-3 sm:px-4 pt-4 pb-8">
+            {/* Desktop 70 / 30 Cockpit (20px gap) */}
+            <div className="hidden lg:grid lg:grid-cols-[minmax(0,1fr)_328px] gap-5 items-start">
+              <div className="min-w-0 space-y-5">
                 {mainTab === 'live' && (
                   <>
                     <LiveSummaryMatrix
@@ -562,6 +602,16 @@ export function MatchCentrePage() {
                     />
                   </>
                 )}
+                {mainTab === 'matches' && (
+                  <MatchesHubPanel
+                    liveMatch={liveSnapshot}
+                    onWatchLive={() => {
+                      setMainTab('live');
+                      setMobileTab('live');
+                      window.scrollTo({ top: 0, behavior: 'smooth' });
+                    }}
+                  />
+                )}
                 {mainTab === 'scorecard' && (
                   <ScorecardPanel match={liveSnapshot} summaries={summaries} />
                 )}
@@ -581,70 +631,57 @@ export function MatchCentrePage() {
                   </div>
                 )}
                 {mainTab === 'squads' && <SquadsPanel match={liveSnapshot} />}
-                {mainTab === 'matches' && (
-                  <MatchesHubPanel
-                    liveMatch={liveSnapshot}
-                    onWatchLive={() => {
-                      setMainTab('live');
-                      setMobileTab('live');
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                  />
-                )}
               </div>
 
-              {/* Sticky Right Interactive Match Panel */}
-              <aside className="lg:col-span-4 min-w-0 lg:sticky lg:top-[112px]">
-                <div className="card overflow-hidden min-h-[420px] lg:max-h-[calc(100vh-8rem)] lg:h-[min(560px,calc(100vh-18rem))] flex flex-col">
-                  <div
-                    className="grid grid-cols-4 border-b px-1.5 shrink-0"
-                    style={{ backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)' }}
-                    role="tablist"
-                    aria-label="Community and stats tools"
-                  >
-                    {(
-                      [
-                        { id: 'predict', label: 'Predict' },
-                        { id: 'ranks', label: 'Ranks' },
-                        { id: 'chat', label: 'Chat' },
-                        { id: 'ask', label: 'Ask' },
-                      ] as Array<{ id: RailTab; label: string }>
-                    ).map((t) => {
-                      const showChatDot = t.id === 'chat' && railTab !== 'chat' && unreadChat > 0;
-                      const showPredictPill = t.id === 'predict' && openPredictOver !== null;
-                      return (
-                        <button
-                          key={t.id}
-                          type="button"
-                          role="tab"
-                          aria-selected={railTab === t.id}
-                          onClick={() => setRailTab(t.id)}
-                          className="tab-btn text-xs"
-                        >
-                          <span>{t.label}</span>
-                          {showPredictPill && (
-                            <span
-                              className="font-mono text-[9px] font-bold px-1 rounded"
-                              style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--brand)' }}
-                            >
-                              O{openPredictOver}
-                            </span>
-                          )}
-                          {showChatDot && (
-                            <span
-                              className="w-1.5 h-1.5 rounded-full"
-                              style={{ backgroundColor: 'var(--danger)' }}
-                              aria-label="Unread messages"
-                            />
-                          )}
-                        </button>
-                      );
-                    })}
+              {/* Sticky Right Column: Predict & Fan Zone */}
+              <aside className="min-w-0 lg:sticky lg:top-[72px]">
+                <div className="card overflow-hidden flex flex-col lg:max-h-[calc(100vh-5.5rem)]">
+                  <div className="px-4 pt-3.5 pb-0 shrink-0">
+                    <h2 className="text-[15px] font-semibold mb-1.5" style={{ color: 'var(--text-primary)' }}>
+                      Predict &amp; Fan Zone
+                    </h2>
+                    <div
+                      className="grid grid-cols-4 border-b"
+                      style={{ borderColor: 'var(--border)' }}
+                      role="tablist"
+                      aria-label="Predict and Fan Zone"
+                    >
+                      {(
+                        [
+                          { id: 'predict', label: 'Predict' },
+                          { id: 'ranks', label: 'Ranks' },
+                          { id: 'chat', label: 'Chat' },
+                          { id: 'ask', label: 'Ask AI' },
+                        ] as Array<{ id: RailTab; label: string }>
+                      ).map((t) => {
+                        const showChatDot = t.id === 'chat' && railTab !== 'chat' && unreadChat > 0;
+                        return (
+                          <button
+                            key={t.id}
+                            type="button"
+                            role="tab"
+                            aria-selected={railTab === t.id}
+                            onClick={() => setRailTab(t.id)}
+                            className="tab-btn text-[12.5px]"
+                          >
+                            <span>{t.label}</span>
+                            {showChatDot && (
+                              <span
+                                className="w-1.5 h-1.5 rounded-full"
+                                style={{ backgroundColor: 'var(--live-red)' }}
+                                aria-label="Unread messages"
+                              />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
+
                   <div
                     className={`p-4 flex-1 min-h-0 flex flex-col ${
                       railTab === 'ask' || railTab === 'chat'
-                        ? 'overflow-hidden'
+                        ? 'overflow-hidden h-[460px]'
                         : 'overflow-y-auto slim-scroll'
                     }`}
                   >
@@ -666,16 +703,16 @@ export function MatchCentrePage() {
                         onRequireAuth={openAuth}
                       />
                     )}
-                    {railTab === 'ask' && (
+                    <div className={railTab === 'ask' ? 'flex flex-col flex-1 min-h-0 h-full' : 'hidden'}>
                       <AskPanel matchId={MATCH_ID} cycleNumber={liveSnapshot.currentCycle} />
-                    )}
+                    </div>
                   </div>
                 </div>
               </aside>
             </div>
 
-            {/* Mobile Single-Column Layout */}
-            <div className="lg:hidden space-y-3.5">
+            {/* Mobile / Tablet Single-Column Layout */}
+            <div className="lg:hidden space-y-4">
               {mobileTab === 'live' && (
                 <>
                   <LiveSummaryMatrix
@@ -696,6 +733,12 @@ export function MatchCentrePage() {
                   />
                 </>
               )}
+              {mobileTab === 'matches' && (
+                <MatchesHubPanel
+                  liveMatch={liveSnapshot}
+                  onWatchLive={() => selectMobileTab('live')}
+                />
+              )}
               {mobileTab === 'scorecard' && (
                 <ScorecardPanel match={liveSnapshot} summaries={summaries} />
               )}
@@ -715,12 +758,6 @@ export function MatchCentrePage() {
                 </div>
               )}
               {mobileTab === 'squads' && <SquadsPanel match={liveSnapshot} />}
-              {mobileTab === 'matches' && (
-                <MatchesHubPanel
-                  liveMatch={liveSnapshot}
-                  onWatchLive={() => selectMobileTab('live')}
-                />
-              )}
               {mobileTab === 'predict' && (
                 <div className="card p-4">
                   <PredictionsPanel
@@ -755,14 +792,14 @@ export function MatchCentrePage() {
             </div>
           </main>
 
-          {/* Compact Footer */}
+          {/* Clean Footer */}
           <footer
-            className="border-t py-4 px-4 sm:px-6 text-xs"
+            className="border-t py-4 px-3 sm:px-4 text-[12px]"
             style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)', color: 'var(--text-muted)' }}
           >
-            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="page-shell flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <strong style={{ color: 'var(--text-secondary)' }}>Krikbuzz Live</strong>
+                <strong style={{ color: 'var(--text-primary)' }}>Krikbuzz Live</strong>
                 {' '}· Live T{liveSnapshot.maxOvers} Match Centre
               </div>
               <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -789,7 +826,7 @@ export function MatchCentrePage() {
           {mobileMenuOpen && (
             <div
               className="lg:hidden fixed inset-0 z-40 flex items-end"
-              style={{ backgroundColor: 'rgba(0,0,0,0.45)' }}
+              style={{ backgroundColor: 'rgba(12, 20, 33, 0.55)' }}
               role="dialog"
               aria-modal="true"
               aria-label="All match sections"
@@ -798,25 +835,25 @@ export function MatchCentrePage() {
               }}
             >
               <div
-                className="w-full rounded-t-2xl border-t p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] max-h-[82dvh] overflow-y-auto space-y-4"
+                className="w-full rounded-t-[14px] border-t p-4 pb-[calc(1rem+env(safe-area-inset-bottom,0px))] max-h-[82dvh] overflow-y-auto space-y-4"
                 style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
               >
                 <div className="flex items-center justify-between gap-2 pb-2 border-b" style={{ borderColor: 'var(--border)' }}>
-                  <h2 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>
+                  <h2 className="text-[14px] font-semibold" style={{ color: 'var(--text-primary)' }}>
                     All Sections
                   </h2>
                   <button
                     type="button"
                     onClick={() => setMobileMenuOpen(false)}
                     aria-label="Close menu"
-                    className="h-9 w-9 rounded-lg border flex items-center justify-center cursor-pointer"
+                    className="h-9 w-9 rounded-md border flex items-center justify-center cursor-pointer"
                     style={{ borderColor: 'var(--border)', color: 'var(--text-secondary)' }}
                   >
                     <X className="w-4 h-4" />
                   </button>
                 </div>
 
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                   {mobileTabs.map((t) => {
                     const active = mobileTab === t.id;
                     const showPredictPill = t.id === 'predict' && openPredictOver !== null;
@@ -826,34 +863,26 @@ export function MatchCentrePage() {
                         key={t.id}
                         type="button"
                         onClick={() => selectMobileTab(t.id)}
-                        className="relative min-h-[44px] px-2 rounded-xl border text-xs font-semibold flex items-center justify-center gap-1 cursor-pointer transition-colors"
+                        className="relative min-h-[44px] px-2.5 rounded-lg border text-[12px] font-semibold flex items-center justify-center gap-1.5 cursor-pointer transition-colors duration-150"
                         style={
                           active
-                            ? {
-                                backgroundColor: 'var(--brand-soft)',
-                                borderColor: 'var(--brand)',
-                                color: 'var(--brand)',
-                              }
-                            : {
-                                backgroundColor: 'var(--bg-muted)',
-                                borderColor: 'var(--border)',
-                                color: 'var(--text-primary)',
-                              }
+                            ? { backgroundColor: 'var(--info-bg)', borderColor: 'var(--brand)', color: 'var(--brand)' }
+                            : { backgroundColor: 'var(--bg-muted)', borderColor: 'var(--border)', color: 'var(--text-primary)' }
                         }
                       >
                         <span>{t.label}</span>
                         {showPredictPill && (
                           <span
-                            className="font-mono text-[9px] font-bold px-1 rounded"
-                            style={{ backgroundColor: 'var(--brand-soft)', color: 'var(--brand)' }}
+                            className="tnum text-[10px] font-semibold px-1.5 py-0.5 rounded"
+                            style={{ backgroundColor: 'var(--info-bg)', color: 'var(--brand)' }}
                           >
-                            O{openPredictOver}
+                            Ov {openPredictOver}
                           </span>
                         )}
                         {showChatDot && (
                           <span
                             className="w-1.5 h-1.5 rounded-full"
-                            style={{ backgroundColor: 'var(--danger)' }}
+                            style={{ backgroundColor: 'var(--live-red)' }}
                           />
                         )}
                       </button>
@@ -861,13 +890,11 @@ export function MatchCentrePage() {
                   })}
                 </div>
 
-                <div className="pt-2 border-t flex flex-wrap items-center gap-2 text-xs" style={{ borderColor: 'var(--border)' }}>
+                <div className="pt-2 border-t flex flex-wrap items-center gap-2 text-[12px]" style={{ borderColor: 'var(--border)' }}>
                   <button
                     type="button"
-                    onClick={() => {
-                      toggleTheme();
-                    }}
-                    className="min-h-[40px] px-3 rounded-lg border inline-flex items-center gap-1.5 font-semibold cursor-pointer"
+                    onClick={toggleTheme}
+                    className="min-h-[44px] px-3 rounded-md border inline-flex items-center gap-1.5 font-semibold cursor-pointer"
                     style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-muted)', color: 'var(--text-primary)' }}
                   >
                     {theme === 'light' ? <Moon className="w-3.5 h-3.5" /> : <Sun className="w-3.5 h-3.5" />}
@@ -875,15 +902,13 @@ export function MatchCentrePage() {
                   </button>
                   <button
                     type="button"
-                    onClick={() => {
-                      void pwa.togglePush();
-                    }}
+                    onClick={() => void pwa.togglePush()}
                     disabled={pwa.pushBusy}
-                    className="min-h-[40px] px-3 rounded-lg border inline-flex items-center gap-1.5 font-semibold cursor-pointer disabled:opacity-50"
+                    className="min-h-[44px] px-3 rounded-md border inline-flex items-center gap-1.5 font-semibold cursor-pointer disabled:opacity-50"
                     style={{
-                      borderColor: pwa.pushEnabled ? 'rgba(16, 185, 129, 0.4)' : 'var(--border)',
-                      backgroundColor: pwa.pushEnabled ? 'var(--brand-soft)' : 'var(--bg-muted)',
-                      color: pwa.pushEnabled ? 'var(--brand)' : 'var(--text-primary)',
+                      borderColor: pwa.pushEnabled ? 'var(--live-green)' : 'var(--border)',
+                      backgroundColor: pwa.pushEnabled ? 'var(--live-green-soft)' : 'var(--bg-muted)',
+                      color: pwa.pushEnabled ? 'var(--live-green)' : 'var(--text-primary)',
                     }}
                   >
                     {pwa.pushDenied ? <BellOff className="w-3.5 h-3.5" /> : <Bell className="w-3.5 h-3.5" />}
@@ -896,7 +921,7 @@ export function MatchCentrePage() {
                         setMobileMenuOpen(false);
                         setProfileOpen(true);
                       }}
-                      className="min-h-[40px] px-3 rounded-lg border inline-flex items-center gap-1.5 font-semibold cursor-pointer"
+                      className="min-h-[44px] px-3 rounded-md border inline-flex items-center gap-1.5 font-semibold cursor-pointer"
                       style={{ borderColor: 'var(--border)', backgroundColor: 'var(--bg-muted)', color: 'var(--text-primary)' }}
                     >
                       <User className="w-3.5 h-3.5" />
@@ -909,7 +934,7 @@ export function MatchCentrePage() {
                         setMobileMenuOpen(false);
                         openAuth();
                       }}
-                      className="btn-brand min-h-[40px] px-3.5 rounded-lg font-semibold cursor-pointer"
+                      className="btn-brand min-h-[44px] px-3.5 font-semibold cursor-pointer"
                     >
                       Sign in
                     </button>
@@ -922,8 +947,8 @@ export function MatchCentrePage() {
           {/* Mobile Thumb-Reach Quick Bar */}
           <nav
             aria-label="Quick navigation"
-            className="lg:hidden fixed bottom-0 left-0 right-0 z-30 border-t backdrop-blur-md safe-bottom"
-            style={{ backgroundColor: 'var(--bg-header)', borderColor: 'var(--border)' }}
+            className="lg:hidden fixed bottom-0 left-0 right-0 z-30 border-t safe-bottom"
+            style={{ backgroundColor: 'var(--bg-card)', borderColor: 'var(--border)' }}
           >
             <div className="grid grid-cols-5">
               {quickBottomNav.map((item) => {
@@ -944,7 +969,7 @@ export function MatchCentrePage() {
                     {showDot && (
                       <span
                         className="absolute top-2 right-[26%] w-1.5 h-1.5 rounded-full"
-                        style={{ backgroundColor: 'var(--danger)' }}
+                        style={{ backgroundColor: 'var(--live-red)' }}
                       />
                     )}
                   </button>

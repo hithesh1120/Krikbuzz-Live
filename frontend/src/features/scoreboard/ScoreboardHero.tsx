@@ -1,5 +1,4 @@
 import type { BallRecord, InningsState, MatchSnapshot } from '@krikbuzz/shared';
-import { ConnectionBadge } from '../../components/ConnectionBadge';
 import { TeamBadge } from '../../components/TeamBadge';
 import type { ConnectionState } from '../../lib/wsClient';
 import { ballBadgeColors, ballBadgeLabel } from './OverStrip';
@@ -27,9 +26,12 @@ export function ScoreboardHero({
   const otherTeamName =
     activeInn.innings === 1 ? inn1.bowlingTeamName : inn1.battingTeamName;
 
+  const totalBalls = Math.max(1, match.maxOvers * 6);
+  const progressPct = Math.min(100, Math.max(0, (activeInn.legalBalls / totalBalls) * 100));
+
   const needed =
     activeInn.target !== null ? Math.max(0, activeInn.target - activeInn.runs) : null;
-  const ballsLeft = Math.max(0, match.maxOvers * 6 - activeInn.legalBalls);
+  const ballsLeft = Math.max(0, totalBalls - activeInn.legalBalls);
   const projectedScore = Math.max(
     activeInn.runs,
     Math.round(activeInn.runRate * match.maxOvers),
@@ -50,51 +52,76 @@ export function ScoreboardHero({
     return `${activeInn.battingTeamName} elected to bat · CRR ${activeInn.runRate.toFixed(2)}`;
   })();
 
+  const isLive = match.status === 'live';
   const lastBallColors = lastBall ? ballBadgeColors(lastBall) : null;
   const lastBallText = lastBall ? ballBadgeLabel(lastBall) : '—';
 
   return (
-    <section
-      aria-label="Match scoreboard"
-      style={{ backgroundColor: 'var(--bg-card)', borderBottom: '1px solid var(--border)' }}
-    >
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 pt-3 pb-3">
+    <section aria-label="Match scoreboard" className="page-shell px-3 sm:px-4 pt-3.5 sm:pt-4">
+      <div className="hero-panel relative overflow-hidden px-3.5 sm:px-6 py-3 sm:py-5 md:min-h-[192px] flex flex-col justify-between gap-3 sm:gap-4">
+        {/* Full-width stadium & glowing perspective pitch banner blended continuously across hero */}
+        <img
+          src="/hero-stadium.jpg"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none select-none hidden md:block absolute inset-0 w-full h-full object-cover"
+          style={{
+            objectPosition: '58% 52%',
+            opacity: 'var(--hero-img-opacity)',
+            filter: 'var(--hero-img-filter)',
+          }}
+        />
+
+        {/* Theme-aware atmospheric gradient overlay (adds soft blue/green glow behind left team & score) */}
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{ background: 'var(--hero-overlay)' }}
+        />
+
         {/* Top micro-strip */}
         <div
-          className="flex flex-wrap items-center justify-between gap-2 text-xs mb-2.5"
-          style={{ color: 'var(--text-muted)' }}
+          className="relative z-10 flex flex-wrap items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-wider"
+          style={{ color: 'var(--hero-text-muted)' }}
         >
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="sm:hidden">
-              <ConnectionBadge state={connectionState} lastSeq={lastSeq} latencyMs={latencyMs} />
-            </span>
-            <span className="hidden sm:inline-flex items-center gap-1.5 font-semibold" style={{ color: 'var(--danger)' }}>
-              <span className="w-1.5 h-1.5 rounded-full live-dot" style={{ backgroundColor: 'var(--danger)' }} aria-hidden="true" />
-              LIVE
-            </span>
-            <span className="hidden sm:inline" aria-hidden="true">·</span>
-            <span className="font-medium" style={{ color: 'var(--text-secondary)' }}>
-              T{match.maxOvers} Match · Innings {match.currentInnings}
-            </span>
-            <span
-              className="px-2 py-0.5 rounded-full text-[11px] font-mono font-semibold"
-              style={{
-                backgroundColor: 'var(--bg-muted)',
-                border: '1px solid var(--border)',
-                color: 'var(--text-secondary)',
-              }}
-            >
-              Match #{match.currentCycle}
+          <div className="flex flex-wrap items-center gap-2.5">
+            {isLive && (
+              <span
+                className="inline-flex sm:hidden items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white"
+                style={{
+                  backgroundColor:
+                    connectionState === 'LIVE' ? '#dc2626' : connectionState === 'OFFLINE' ? '#475569' : '#d97706',
+                }}
+                title={`WebSocket: ${connectionState} · #${lastSeq}${latencyMs ? ` · ${latencyMs}ms` : ''}`}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-white live-dot" aria-hidden="true" />
+                {connectionState === 'LIVE' ? 'LIVE' : connectionState === 'OFFLINE' ? 'OFFLINE' : 'SYNCING'}
+              </span>
+            )}
+            {isLive && (
+              <span
+                className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold text-white glow-live-red"
+                style={{
+                  backgroundColor:
+                    connectionState === 'LIVE' ? '#dc2626' : connectionState === 'OFFLINE' ? '#475569' : '#d97706',
+                }}
+              >
+                <span className="w-1.5 h-1.5 rounded-full bg-white live-dot" aria-hidden="true" />
+                LIVE
+              </span>
+            )}
+            <span style={{ color: 'var(--hero-text-secondary)' }}>
+              T{match.maxOvers} Match · Innings {match.currentInnings} · Match #{match.currentCycle}
             </span>
           </div>
 
           {activeInn.isFreeHit && (
             <span
-              className="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
+              className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
               style={{
-                backgroundColor: 'var(--warning-soft)',
-                color: 'var(--warning)',
-                border: '1px solid var(--ball-extra-border)',
+                backgroundColor: 'var(--hero-freehit-bg)',
+                color: 'var(--hero-freehit-fg)',
+                border: '1px solid var(--hero-freehit-border)',
               }}
             >
               Free Hit
@@ -102,115 +129,177 @@ export function ScoreboardHero({
           )}
         </div>
 
-        {/* Main 2-column Hero Row */}
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4" aria-live="polite" aria-atomic="true">
-          {/* Left: Teams + Primary Hero Score */}
-          <div className="space-y-1.5 min-w-0 flex-1">
-            {/* Active batting team row */}
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <TeamBadge teamId={activeInn.battingTeamId} size={32} />
-                <span
-                  className="text-base sm:text-lg font-bold truncate"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  {activeInn.battingTeamName}
-                </span>
-                <span
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: 'var(--brand)' }}
-                  title="Currently batting"
-                  aria-label="Currently batting"
+        {/* Main Hero Row */}
+        <div
+          className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-3 sm:gap-5"
+          aria-live="polite"
+          aria-atomic="true"
+        >
+          {/* Left: Stacked teams with 44px round crests + VS */}
+          <div className="flex items-center gap-5 sm:gap-7 min-w-0">
+            <div className="space-y-2.5 min-w-0">
+              {/* Batting team */}
+              <div className="flex items-center gap-3 min-w-0">
+                <TeamBadge teamId={activeInn.battingTeamId} size={44} ringClass="glow-batting-crest" />
+                <div className="min-w-0">
+                  <div
+                    className="text-[20px] font-bold leading-tight tracking-tight"
+                    style={{ color: 'var(--hero-text)' }}
+                  >
+                    {activeInn.battingTeamId}
+                  </div>
+                  <div
+                    className="text-[12px] truncate max-w-[165px]"
+                    style={{ color: 'var(--hero-text-secondary)' }}
+                  >
+                    {activeInn.battingTeamName}
+                  </div>
+                </div>
+              </div>
+
+              {/* Bowling / second team */}
+              <div className="flex items-center gap-3 min-w-0">
+                <TeamBadge
+                  teamId={otherTeamId}
+                  size={44}
+                  ringClass="ring-1 ring-slate-400/40"
                 />
-              </div>
-
-              <div className="flex items-baseline gap-2 shrink-0">
-                <span
-                  className="font-display text-4xl sm:text-5xl font-extrabold tracking-tight leading-none tnum-sans"
-                  style={{ color: 'var(--text-primary)' }}
-                >
-                  {activeInn.runs}/{activeInn.wickets}
-                </span>
-                <span className="font-mono text-xs sm:text-sm font-medium" style={{ color: 'var(--text-muted)' }}>
-                  ({activeInn.overs} ov)
-                </span>
+                <div className="min-w-0">
+                  <div
+                    className="text-[20px] font-bold leading-tight tracking-tight opacity-90"
+                    style={{ color: 'var(--hero-text)' }}
+                  >
+                    {otherTeamId}
+                  </div>
+                  <div
+                    className="text-[12px] truncate max-w-[180px]"
+                    style={{ color: 'var(--hero-text-muted)' }}
+                  >
+                    {activeInn.innings === 2
+                      ? `${otherTeamName} · ${inn1.runs}/${inn1.wickets} (${inn1.overs})`
+                      : otherTeamName}
+                  </div>
+                </div>
               </div>
             </div>
 
-            {/* Secondary team row */}
-            <div className="flex items-center gap-2.5 opacity-80">
-              <TeamBadge teamId={otherTeamId} size={22} />
-              <span className="text-xs sm:text-[13px] font-medium truncate" style={{ color: 'var(--text-secondary)' }}>
-                {otherTeamName}
+            <span
+              className="hidden sm:inline-block text-[11px] font-semibold tracking-widest select-none opacity-80"
+              style={{ color: 'var(--hero-text-muted)' }}
+            >
+              VS
+            </span>
+          </div>
+
+          {/* Center: Main score, overs, status line & innings progress bar */}
+          <div className="flex-1 min-w-0 md:max-w-[330px] space-y-2">
+            <div className="flex items-baseline gap-2.5">
+              <span
+                className="text-[36px] sm:text-[40px] font-bold leading-none tracking-tight tnum"
+                style={{ color: 'var(--hero-text)' }}
+              >
+                {activeInn.runs}/{activeInn.wickets}
               </span>
-              {activeInn.innings === 2 ? (
-                <span className="font-mono text-xs font-semibold" style={{ color: 'var(--text-secondary)' }}>
-                  {inn1.runs}/{inn1.wickets}{' '}
-                  <span style={{ color: 'var(--text-muted)' }}>({inn1.overs} ov)</span>
-                </span>
-              ) : (
-                <span className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
-                  Yet to bat
-                </span>
-              )}
+              <span
+                className="text-[14px] font-medium tnum"
+                style={{ color: 'var(--hero-text-secondary)' }}
+              >
+                ({activeInn.overs} ov)
+              </span>
             </div>
 
-            {/* Situation line */}
-            <div className="text-xs sm:text-[13px] font-semibold pt-0.5" style={{ color: 'var(--brand)' }}>
+            <p
+              className="text-[12.5px] font-medium leading-snug"
+              style={{ color: 'var(--hero-text-secondary)' }}
+            >
               {situationText}
+            </p>
+
+            {/* Thin green innings progress bar with glowing knob */}
+            <div
+              className="relative h-1.5 w-full max-w-[260px] rounded-full mt-1"
+              style={{ backgroundColor: 'var(--hero-track-bg)' }}
+              role="progressbar"
+              aria-label="Innings progress"
+              aria-valuenow={Math.round(progressPct)}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            >
+              <div
+                className="h-full rounded-full transition-all duration-150"
+                style={{ width: `${progressPct}%`, backgroundColor: 'var(--hero-progress-fill)' }}
+              />
+              <span
+                aria-hidden="true"
+                className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full glow-progress-knob"
+                style={{ left: `${progressPct}%`, backgroundColor: 'var(--hero-progress-fill)' }}
+              />
             </div>
           </div>
 
-          {/* Right: Sleek Match Context Strip */}
-          <div
-            className="flex items-center justify-between md:justify-start w-full md:w-auto self-stretch md:self-center rounded-xl border px-2.5 sm:px-4 py-2 sm:py-2.5 divide-x md:shrink-0"
-            style={{
-              backgroundColor: 'var(--bg-muted)',
-              borderColor: 'var(--border)',
-            }}
-          >
-            <div className="pr-2.5 sm:pr-5 min-w-0">
-              <div className="text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
+          {/* Far Right: 3 equal translucent stat boxes */}
+          <div className="grid grid-cols-3 gap-2 sm:gap-2.5 w-full md:w-auto md:shrink-0">
+            <div
+              className="rounded-lg px-2.5 sm:px-3.5 py-2.5 text-center md:min-w-[88px] flex flex-col justify-center"
+              style={{
+                backgroundColor: 'var(--hero-stat-bg)',
+                border: '1px solid var(--hero-stat-border)',
+              }}
+            >
+              <div
+                className="text-[10px] font-medium uppercase tracking-wider whitespace-nowrap"
+                style={{ color: 'var(--hero-text-muted)' }}
+              >
                 CRR
               </div>
-              <div className="font-mono text-base sm:text-lg font-semibold leading-tight mt-0.5" style={{ color: 'var(--text-primary)' }}>
+              <div
+                className="text-[20px] sm:text-[22px] font-bold leading-tight mt-0.5 tnum"
+                style={{ color: 'var(--hero-text)' }}
+              >
                 {activeInn.runRate.toFixed(2)}
               </div>
             </div>
 
-            <div className="px-2.5 sm:px-5 min-w-0" style={{ borderColor: 'var(--border)' }}>
-              <div className="text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
+            <div
+              className="rounded-lg px-2.5 sm:px-3.5 py-2.5 text-center md:min-w-[94px] flex flex-col justify-center"
+              style={{
+                backgroundColor: 'var(--hero-stat-bg)',
+                border: '1px solid var(--hero-stat-border)',
+              }}
+            >
+              <div
+                className="text-[10px] font-medium uppercase tracking-wider whitespace-nowrap"
+                style={{ color: 'var(--hero-text-muted)' }}
+              >
                 {activeInn.target !== null ? 'TARGET' : 'PROJ SCORE'}
               </div>
-              <div className="font-mono text-base sm:text-lg font-semibold leading-tight mt-0.5" style={{ color: 'var(--text-primary)' }}>
+              <div
+                className="text-[20px] sm:text-[22px] font-bold leading-tight mt-0.5 tnum"
+                style={{ color: 'var(--hero-text)' }}
+              >
                 {activeInn.target !== null ? activeInn.target : projectedScore}
               </div>
             </div>
 
-            <div className="pl-2.5 sm:pl-5 flex items-center gap-2 sm:gap-2.5 min-w-0 shrink-0" style={{ borderColor: 'var(--border)' }}>
-              <div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider whitespace-nowrap" style={{ color: 'var(--text-muted)' }}>
-                  LAST BALL
-                </div>
-                <div className="text-[11px] font-mono leading-tight mt-0.5" style={{ color: 'var(--text-muted)' }}>
-                  {lastBall ? `${lastBall.overNumber - 1}.${lastBall.ballInOver}` : '—'}
-                </div>
+            <div
+              className="rounded-lg px-2.5 sm:px-3.5 py-2.5 text-center md:min-w-[88px] flex flex-col items-center justify-center"
+              style={{
+                backgroundColor: 'var(--hero-stat-bg)',
+                border: '1px solid var(--hero-stat-border)',
+              }}
+            >
+              <div
+                className="text-[10px] font-medium uppercase tracking-wider whitespace-nowrap mb-1"
+                style={{ color: 'var(--hero-text-muted)' }}
+              >
+                Last Ball
               </div>
               <span
-                key={lastBall?.seq ?? 'none'}
-                className={`last-ball-pop min-w-[36px] sm:min-w-[40px] h-9 sm:h-10 px-1.5 sm:px-2 rounded-lg inline-flex items-center justify-center font-mono text-xs sm:text-sm font-bold leading-none shrink-0`}
+                className={`${lastBallText.length >= 2 ? 'px-2 min-w-[30px]' : 'w-8'} h-8 rounded-full inline-flex items-center justify-center text-[13px] font-bold leading-none tnum`}
                 style={
-                  lastBallColors
-                    ? {
-                        backgroundColor: lastBallColors.bg,
-                        color: lastBallColors.fg,
-                        border: `1px solid ${lastBallColors.border}`,
-                      }
-                    : {
-                        backgroundColor: 'var(--bg-card)',
-                        color: 'var(--text-muted)',
-                        border: '1px solid var(--border)',
-                      }
+                  lastBallColors && (lastBall?.runsOffBat === 4 || lastBall?.runsOffBat === 6 || lastBall?.isWicket)
+                    ? { backgroundColor: lastBallColors.bg, color: lastBallColors.fg }
+                    : { backgroundColor: '#2862e8', color: '#ffffff' }
                 }
                 aria-label={`Last ball outcome ${lastBallText}`}
               >
