@@ -26,23 +26,11 @@ export function BrandLogo() {
           strokeLinecap="round"
         />
       </svg>
-      <span className="inline-flex items-center gap-1 sm:gap-1.5 leading-none">
-        <span
-          className="text-[14px] min-[380px]:text-[16px] sm:text-[18px] font-bold tracking-tight"
-          style={{ color: 'var(--text-primary)' }}
-        >
-          krikbuzz
-        </span>
-        <span
-          className="text-[8.5px] min-[380px]:text-[9px] sm:text-[10px] font-bold uppercase tracking-wider px-1 sm:px-1.5 py-0.5 rounded-full"
-          style={{
-            backgroundColor: 'rgba(220, 38, 38, 0.14)',
-            color: 'var(--danger)',
-            border: '1px solid rgba(220, 38, 38, 0.3)',
-          }}
-        >
-          LIVE
-        </span>
+      <span
+        className="text-[15px] min-[380px]:text-[16px] sm:text-[18px] font-bold tracking-tight leading-none"
+        style={{ color: 'var(--text-primary)' }}
+      >
+        krikbuzz
       </span>
     </span>
   );
